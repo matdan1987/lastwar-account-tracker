@@ -12,6 +12,8 @@
   let openHeroId = null;
   let lastRecs = [];
   let saveTimer = null;
+  let cloud = null, cloudUser = null, revision = null, dirty = false, saving = null, conflict = false, cloudReady = false;
+
 
   // ---------------------------------------------------------------- utils
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -72,10 +74,11 @@
   let images = {};
   function loadImages() { try { images = JSON.parse(localStorage.getItem(IMG_KEY) || '{}') || {}; } catch (e) { images = {}; } }
   function saveImages() {
+    if (cloudUser) { save(); return true; }
     try { localStorage.setItem(IMG_KEY, JSON.stringify(images)); return true; }
     catch (e) { toast('Speicher voll – Bild nicht gespeichert'); return false; }
   }
-  const pic = id => (images[id] ? `<img class="pic" src="${images[id]}" alt="">` : '');
+  const pic = id => (images[id] ? `<img class="pic" src="${esc(images[id])}" alt="">` : '');
 
   const crest = '<svg class="crest" viewBox="0 0 26 22"><path d="M2 3l5 2 6-4 6 4 5-2-2 10c-1 5-5 8-9 9-4-1-8-4-9-9z" fill="#ffb21f" stroke="#7a3e00" stroke-width="1.6"/><path d="M7 7l12 9M19 7L7 16" stroke="#c2410c" stroke-width="2.6" stroke-linecap="round"/></svg>';
 
@@ -128,7 +131,105 @@
     try { state = normalize(JSON.parse(localStorage.getItem(STORE_KEY) || 'null')); }
     catch (e) { state = defaultState(); }
   }
-  function writeNow() { saveTimer = null; try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { toast('Speichern fehlgeschlagen'); } }
+  function writeNow() {
+    saveTimer = null;
+    if (cloudUser) { if (cloudReady) { dirty = true; syncCloud(); } return; }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { toast('Speichern fehlgeschlagen'); }
+  }
+  function status(msg) { $('#cloudStatus').textContent = msg; }
+  function safeImages(input) {
+    return Object.fromEntries(Object.entries(input || {}).filter(([id,v]) =>
+      /^[a-zA-Z0-9_-]+$/.test(id) && typeof v === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(v)));
+  }
+  async function syncCloud() {
+    if (!cloudReady || conflict || !cloudUser) return false;
+    if (saving) return saving;
+    saving = (async () => {
+      while (dirty) {
+        dirty = false;
+        status('Cloud: speichert …');
+        const payload = JSON.parse(JSON.stringify({...state, images: safeImages(images)}));
+        try {
+          let result;
+          if (revision === null) {
+            result = await cloud.from('tracker_accounts').insert({user_id: cloudUser.id, state: payload}).select('revision').single();
+          } else {
+            result = await cloud.from('tracker_accounts').update({state: payload}).eq('user_id',cloudUser.id).eq('revision',revision).select('revision').maybeSingle();
+          }
+          if (result.error) {
+            if (result.error.code === '23505') conflict = true;
+            throw result.error;
+          }
+          if (!result.data) { conflict = true; throw Error('Versionskonflikt'); }
+          revision = result.data.revision;
+          status('Cloud: gespeichert');
+        } catch(e) {
+          dirty = true;
+          status(conflict ? 'Cloud-Konflikt: JSON exportieren und Seite neu laden' : 'Cloud nicht gespeichert. Erneut versuchen oder JSON exportieren.');
+          return false;
+        }
+      }
+      return true;
+    })();
+    try { return await saving; } finally { saving = null; }
+  }
+  async function initCloud() {
+    const email = $('#cloudEmail'), pw = $('#cloudPassword');
+    if (!window.supabase) { status('Cloud nicht verfügbar. Lokaler Modus.'); return true; }
+    cloud = window.supabase.createClient('https://lkgiczcmrknzfdwhfxqm.supabase.co','sb_publishable_cpNHwAMs2dSuWTBvCWluOA_CBvfOL1e');
+    $('#cloudForm').addEventListener('submit',async e => {
+      e.preventDefault();
+      try {
+        flush();
+        const r = await cloud.auth.signInWithPassword({email: email.value.trim(),password: pw.value});
+        if(r.error) throw r.error;
+        location.reload();
+      } catch(e) { status(e.message); }
+    });
+    $('#cloudRegister').addEventListener('click',async () => {
+      if (!email.reportValidity() || !pw.reportValidity() || pw.value.length < 10) { status('E-Mail und mindestens 10 Zeichen Passwort eingeben.'); return; }
+      try {
+        const r = await cloud.auth.signUp({email:email.value.trim(),password:pw.value, options:{emailRedirectTo:location.origin+location.pathname}});
+        if(r.error) throw r.error;
+        if(r.data.session) { status('Registrierung erfolgreich. Du bist angemeldet.'); location.reload(); }
+        else status('Registrierung abgeschlossen. Bitte mit E-Mail und Passwort anmelden.');
+      } catch(e) { status(e.message); }
+    });
+    $('#cloudRetry').addEventListener('click',() => { flush(); syncCloud(); });
+    $('#cloudLogout').addEventListener('click',async () => {
+      if (cloudReady) {
+        flush();
+        if (!(await syncCloud())) { status('Abmeldung blockiert: Änderungen zuerst exportieren oder speichern.'); return; }
+      }
+      const {error}=await cloud.auth.signOut();
+      if(error) status(error.message); else location.reload();
+    });
+    try {
+      const sessionResult = await cloud.auth.getSession();
+      if(sessionResult.error) throw sessionResult.error;
+      if(!sessionResult.data.session) { status('Lokal · Anmelden für zentrale Speicherung'); return true; }
+      cloudUser = sessionResult.data.session.user;
+      $('#cloudForm').hidden=true; $('#cloudLogout').hidden=false; $('#cloudRetry').hidden=false;
+      status('Cloud: lädt …');
+      const r=await cloud.from('tracker_accounts').select('state,revision').eq('user_id',cloudUser.id).maybeSingle();
+      if(r.error) throw r.error;
+      if(r.data) {
+        const saved=JSON.parse(JSON.stringify(r.data.state),(k,v)=>['__proto__','constructor','prototype'].includes(k)?undefined:v);
+        images=safeImages(saved.images); delete saved.images;
+        state=normalize(saved); revision=r.data.revision;
+      } else {
+        const hasLocal=Boolean(state.updatedAt || state.profile.name || Object.keys(state.heroes).length || Object.keys(images).length);
+        if (!hasLocal || !confirm('Noch kein Cloud-Account vorhanden. Vorhandene lokale Daten in diesen Account übernehmen?')) { state=defaultState(); images={}; }
+      }
+      cloudReady=true;
+      status('Cloud: '+cloudUser.email);
+      if(!r.data) { dirty=true; await syncCloud(); }
+      return true;
+    } catch(e) {
+      status('Cloud konnte nicht geladen werden: '+e.message+' · Bitte neu laden.');
+      return false;
+    }
+  }
   function save(immediate) {
     state.updatedAt = new Date().toISOString();
     clearTimeout(saveTimer);
@@ -623,7 +724,7 @@
       </div>
       <div class="card">
         <h3>Daten</h3>
-        <div class="card-sub">Alles liegt nur in diesem Browser. Für Handy ↔ PC: exportieren und auf dem anderen Gerät importieren.</div>
+        <div class="card-sub">Mit Anmeldung werden Account-Daten zentral gespeichert. Ohne Anmeldung bleiben sie lokal. JSON-Export als Sicherung verwenden.</div>
         <div class="btn-row">
           <button class="btn green" data-action="export">Export</button>
           <button class="btn" data-action="import">Import</button>
@@ -722,7 +823,7 @@
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(crop.img, crop.x * k, crop.y * k, crop.img.naturalWidth * crop.s * k, crop.img.naturalHeight * crop.s * k);
     images[openHeroId] = cv.toDataURL('image/jpeg', 0.82);
-    if (saveImages()) toast('Bild gespeichert (nur auf diesem Gerät)');
+    if (saveImages()) toast('Bild übernommen');
     closeCropper(); refreshHeroSheet();
   }
   // ---------------------------------------------------------------- Heldenbilder für alle Helden
@@ -736,7 +837,7 @@
     const withPic = all.filter(c => images[c.id]).length;
     return `<div class="card">
       <h3>Heldenbilder</h3>
-      <div class="card-sub">${withPic} von ${all.length} Helden haben ein Bild. Bilder bleiben auf diesem Gerät und kommen beim Export mit.</div>
+      <div class="card-sub">${withPic} von ${all.length} Helden haben ein Bild. Bilder werden im angemeldeten Modus zentral gespeichert und kommen beim Export mit.</div>
       <div class="btn-row">
         <button class="btn green" data-action="bulkimg">Mehrere Bilder hochladen</button>
         <button class="btn" data-action="shotimg">Aus Screenshot ausschneiden</button>
@@ -892,9 +993,9 @@
     const r = new FileReader();
     r.onload = () => {
       try {
-        const data = JSON.parse(r.result);
+        const data = JSON.parse(r.result,(k,v)=>['__proto__','constructor','prototype'].includes(k)?undefined:v);
         if (!data || typeof data !== 'object' || !data.heroes) throw new Error('kein Tracker-Export');
-        if (data.images && typeof data.images === 'object') { images = Object.assign(images, data.images); saveImages(); }
+        if (data.images && typeof data.images === 'object') { images = Object.assign(images, safeImages(data.images)); saveImages(); }
         delete data.images;
         state = normalize(data);
         save(true); showTab('overview'); toast('Import erfolgreich');
@@ -991,7 +1092,7 @@
       case 'shotassign': shotAssign(); break;
       case 'shotdone': closeShot(); break;
       case 'droppending': pending.splice(Number(b.dataset.i), 1); render('more'); break;
-      case 'clearimgs': if (window.confirm('Alle Heldenbilder auf diesem Gerät entfernen?')) { images = {}; saveImages(); render('more'); } break;
+      case 'clearimgs': if (window.confirm('Alle eigenen Heldenbilder entfernen?')) { images = {}; saveImages(); render('more'); } break;
       case 'skillsmax':
         if (openHeroId) { ensureHero(openHeroId).skills = Array(GAME.hero.skillCount).fill(GAME.hero.maxSkill); save(); refreshHeroSheet(); }
         break;
@@ -1002,7 +1103,7 @@
         if (confirmReplace()) { state = normalize(demoState()); save(true); showTab('overview'); toast('Demo-Daten geladen (erfundene Werte)'); }
         break;
       case 'reset':
-        if (window.confirm('Wirklich alle Daten in diesem Browser löschen? Vorher exportieren!')) { state = defaultState(); images = {}; saveImages(); save(true); showTab('overview'); toast('Alles gelöscht'); }
+        if (window.confirm('Wirklich alle Daten des aktuellen Accounts löschen? Vorher exportieren!')) { state = defaultState(); images = {}; saveImages(); save(true); showTab('overview'); toast('Alles gelöscht'); }
         break;
       case 'addcustom': state.custom.push({ name: '', value: '', target: '', note: '', priority: false }); save(); render('more'); break;
       case 'delcustom': state.custom.splice(Number(b.dataset.i), 1); save(); render('more'); break;
@@ -1045,6 +1146,8 @@
     }
     load();
     loadImages();
+    images = safeImages(images);
+    if (!(await initCloud())) { $('#app').textContent = 'Cloud-Daten konnten nicht geladen werden. Bitte Seite neu laden oder abmelden.'; return; }
     $('#bulkFile').addEventListener('change', e => { const f = Array.from(e.target.files || []); e.target.value = ''; if (f.length) bulkUpload(f); });
     $('#shotFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) openShot(f); });
     document.addEventListener('change', e => {
@@ -1064,7 +1167,7 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
     $('#importFile').addEventListener('change', e => { if (e.target.files[0]) importJson(e.target.files[0]); e.target.value = ''; });
     window.addEventListener('pagehide', flush);
-    window.addEventListener('beforeunload', flush);
+    window.addEventListener('beforeunload', e => { flush(); if (cloudUser && (dirty || saving)) { e.preventDefault(); e.returnValue = ''; } });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
     let start = 'overview';
     try { start = localStorage.getItem(TAB_KEY) || 'overview'; } catch (e) { /* egal */ }
