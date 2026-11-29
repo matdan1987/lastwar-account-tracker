@@ -70,8 +70,9 @@
     catch (e) { toast('Speicher voll – Bild nicht gespeichert'); return false; }
   }
   function heroRarity(c,h={}) { return h.rarity || c.rarity; }
+  function awakeningAvailable(c) { return LWRecommend.awakeningAvailable(c,GAME,state.profile.season); }
   function skinChoice(c,h={}) {
-    if(c.awaken && (h.awakened === true || num(h.awaken)>0)) return {src:c.awakenedPortrait || c.exclusivePortrait || c.standardPortrait || c.portrait, label:c.awakenedPortrait?'Erwacht':'Erwacht · Originalbild fehlt'};
+    if(awakeningAvailable(c) && (h.awakened === true || num(h.awaken)>0)) return {src:c.awakenedPortrait || c.exclusivePortrait || c.standardPortrait || c.portrait, label:c.awakenedPortrait?'Erwacht':'Erwacht · Originalbild fehlt'};
     if(c.promotionSeason && heroRarity(c,h)==='UR') return {src:c.promotedPortrait || c.portrait,label:c.promotedPortrait?'UR-befördert':'UR-befördert · Originalbild fehlt'};
     if(c.exclusivePortrait && num(h.ew)>=c.exclusivePortraitLevel) return {src:c.exclusivePortrait,label:'Exklusivwaffe Lv. '+c.exclusivePortraitLevel};
     return {src:c.standardPortrait || c.portrait,label:'Standard'};
@@ -482,7 +483,7 @@
         ${portraitUrl(c.id) ? pic(c.id) : `<span class="bust">${bust(c.name.charAt(0))}</span>`}
         <span class="role-ic" title="${esc(GAME.roles[c.role])}">${roleIcon(c.role)}</span>
         ${owned && sq >= 0 ? `<span class="squad-no">${sq + 1}</span>` : ''}
-        <span class="name">${esc(c.name)}</span>${(h.awakened===true || num(h.awaken)>0) ? `<span class="awaken-marker" title="Erwacht">✦</span>` : ''}
+        <span class="name">${esc(c.name)}</span>${(awakeningAvailable(c) && (h.awakened===true || num(h.awaken)>0)) ? `<span class="awaken-marker" title="Erwacht">✦</span>` : ''}
         <span class="lvl">${typeIcon(c.type, owned && (h.ewOwned || num(h.ew) > 0))}${owned ? `Lv.${num(h.level) || 1}` : ''}</span>
         <span class="foot">${owned ? starsHtml(num(h.stars), num(h.starStep)) : '<span class="add">+ erfassen</span>'}</span>
       </button>`;
@@ -509,7 +510,9 @@
     const rar = heroRarity(c,h);
     const hasEw = h.ewOwned || num(h.ew) > 0;
     const tabs = [['attr', 'Attribute'], ['skills', 'Fähigkeiten'], ['rank', 'Rang'], ['ew', 'Exklusive Waffen']];
-    if(c.awaken) tabs.push(['awaken','Erwachen']);
+    const canAwaken=awakeningAvailable(c);
+    if(canAwaken) tabs.push(['awaken','Erwachen']);
+    if(heroTab==='awaken' && !canAwaken) heroTab='attr';
     const art = `<div class="hero-stage">${pic(id)}<div class="stage-power ol-gold">${crest}${h.power ? fmt(h.power) : '–'}</div></div>`;
     let body = '';
 
@@ -557,10 +560,10 @@
         const cap = LWRecommend.skillCap(h,c,i);
         const v = fixed ? (cap ? 1 : 0) : h.skills[i];
         const max = cap>0 && known(v) && num(v)>=cap;
-        const info=LWRecommend.skillInfo(h,c,i,GAME);
+        const info=LWRecommend.skillInfo(h,c,i,GAME,state.profile.season);
         const name=info.name, confirmed=info.confirmed;
         return `<div class="skill">
-          <div class="skill-ic ${max ? 'max' : ''}">${(fixed && (h.awakened===true || num(h.awaken)>0) ? '✦' : uiIcon('skill-'+id+'-'+(i+1),'skill-original')) || i+1}</div>
+          <div class="skill-ic ${max ? 'max' : ''}">${(fixed && canAwaken && (h.awakened===true || num(h.awaken)>0) ? '✦' : uiIcon('skill-'+id+'-'+(i+1),'skill-original')) || i+1}</div>
           <div>
             <div class="sn" title="${esc(info.english)}">${esc(name)} <span class="sl">${cap ? (max ? 'Max · ' : '')+'Lv.'+(known(v)?num(v):'?')+'/'+cap : 'Gesperrt'}</span></div>
             ${fixed ? '<small class="note">'+(cap?'Festes Level 1 · keine Fähigkeitsmedaillen':'Freischaltung: 4 Sterne und Heldenlevel 31')+'</small>' : numInput(`${base}.skills.${i}`,v,{min:1,max:cap,rerender:'hero',placeholder:'Level'})}
@@ -596,8 +599,8 @@
           <h4>EW-Fähigkeiten</h4>
           <div class="field-row">${Array.from({ length: GAME.hero.ewSkillCount }, (_, i) => field(`Fähigkeit ${i + 1}`, numInput(`${base}.ewSkills.${i}`, h.ewSkills[i], { rerender: 'hero' }))).join('')}</div>
         </div>
-        ${c.awaken ? '<div class="btn-row"><button class="btn" data-action="htab" data-val="awaken">Zum Erwachen</button></div>' : ''}`;
-    } else if (heroTab === 'awaken' && c.awaken) {
+        ${canAwaken ? '<div class="btn-row"><button class="btn" data-action="htab" data-val="awaken">Zum Erwachen</button></div>' : ''}`;
+    } else if (heroTab === 'awaken' && canAwaken) {
       const seasonGate=c.awakenSeason || GAME.season.awakenFrom;
       const requirements=[
         [num(state.profile.season)>=seasonGate,'Saison '+seasonGate],
@@ -812,7 +815,7 @@
           <div class="field"><label>Seltenheit</label><select id="nhRar"><option>UR</option><option>SSR</option><option>SR</option></select></div>
           <div class="field"><label>Meta-Stufe</label><select id="nhTier">${Object.keys(GAME.tierScore).map(t => `<option ${t === 'A' ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
         </div>
-        <label class="check small" style="margin-bottom:10px"><input type="checkbox" id="nhAwaken"> Hat Erwachen</label>
+        ${num(state.profile.season)>=GAME.season.awakenFrom ? '<label class="check small" style="margin-bottom:10px"><input type="checkbox" id="nhAwaken"> Hat Erwachen</label>' : ''}
         <div class="btn-row"><button class="btn green" data-action="addhero">Held anlegen</button></div>
       </div>
       <div class="card">
@@ -1232,7 +1235,7 @@
         if (!name) { toast('Bitte einen Namen eingeben'); return; }
         const id = slug(name);
         if (catMap()[id]) { toast('Den Helden gibt es schon'); return; }
-        state.customHeroes.push({ id, name, type: $('#nhType').value, role: $('#nhRole').value, rarity: $('#nhRar').value, tier: $('#nhTier').value, ew: true, awaken: $('#nhAwaken').checked, custom: true });
+        state.customHeroes.push({ id, name, type: $('#nhType').value, role: $('#nhRole').value, rarity: $('#nhRar').value, tier: $('#nhTier').value, ew: true, awaken: !!$('#nhAwaken')?.checked, custom: true });
         save(); toast(`${name} angelegt`); render('more');
         break;
       }
@@ -1255,8 +1258,8 @@
   async function init() {
     try {
       const [g, h] = await Promise.all([
-        fetch('data/game-20261129-r10.json', { cache: 'no-cache' }).then(r => r.json()),
-        fetch('data/heroes-20261129-r10.json', { cache: 'no-cache' }).then(r => r.json())
+        fetch('data/game-20261129-r11.json', { cache: 'no-cache' }).then(r => r.json()),
+        fetch('data/heroes-20261129-r11.json', { cache: 'no-cache' }).then(r => r.json())
       ]);
       GAME = g; BASE_HEROES = h.heroes;
     } catch (e) {

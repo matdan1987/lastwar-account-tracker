@@ -54,12 +54,15 @@
     const base=[1,1,5,10,20,30][stars];
     return base===30 && (h.rarity||c.rarity)==='UR' ? 30+Math.floor(Math.min(30,Math.max(0,N(h.ew)))/3) : base;
   }
-  function skillInfo(h,c={},i,game) {
+  function awakeningAvailable(c,game,season) {
+    return !!c?.awaken && N(season)>=Math.max(N(game.season.awakenFrom)||6,N(c.awakenSeason)||0);
+  }
+  function skillInfo(h,c={},i,game,season) {
     const rarity=h.rarity||c.rarity;
     const fixed=i===skillCount(h,c)-1;
     const catalog=c.skillCatalog?.[rarity]||c.skillCatalog?.[c.rarity];
     let name=catalog?.de?.[i], english=catalog?.en?.[i];
-    if(fixed && (h.awakened===true || N(h.awaken)>0) && c.awakenSkillName) {
+    if(fixed && awakeningAvailable(c,game,season) && (h.awakened===true || N(h.awaken)>0) && c.awakenSkillName) {
       name=c.awakenSkillName.de; english=c.awakenSkillName.en;
     }
     const upgrade=(c.weaponSkillNames||[]).filter(s=>s.slot===i && N(h.ew)>=s.level).sort((a,b)=>b.level-a.level)[0];
@@ -68,7 +71,7 @@
     const manual=typeof h.skillNames?.[i]==='string' && h.skillNames[i].trim();
     return {name:manual||name||english||('Fähigkeit '+(i+1)),english:english||'',confirmed:!!(manual||observed),category:fixed?'Expertenfähigkeit':game.hero.skillLabels[i]};
   }
-  function skillName(h,c,i,game){return skillInfo(h,c,i,game).name;}
+  function skillName(h,c,i,game,season){return skillInfo(h,c,i,game,season).name;}
 
   function compute(state, catalogList, game) {
     const W = game.weights;
@@ -129,7 +132,7 @@
       const inMain = squad1.includes(id);
       const s = effStars(h, game);
       const ewKnown = known(h.ew);
-      if (awakenOpen && c.awaken && season >= (c.awakenSeason || game.season.awakenFrom || 6) && !h.awakened && N(h.awaken) === 0 && (inMain || c.type === mainType)) {
+      if (awakeningAvailable(c,game,season) && !h.awakened && N(h.awaken) === 0 && (inMain || c.type === mainType)) {
         if (s >= 5 && ewKnown && N(h.ew) >= gate) {
           push({ cat: 'Erwachen', score: W.awakenReady + (inMain ? 10 : 0), go: { hero: id, tab: 'awaken' },
             title: N(h.awakeningShards) >= (game.hero.awakenShardGate || 50) ? `${c.name} erwachen lassen` : `${c.name}: Erwachen-Splitter sammeln`,
@@ -209,7 +212,7 @@
       });
       if (worst) {
         push({ cat: 'Fähigkeiten', score: W.heroSkills + Math.max(0, 20 - worst.min) / 2, go: { hero: worst.id, tab: 'skills' },
-          title: `${skillName(H(worst.id),cat[worst.id],worst.idx,game)} von ${cat[worst.id].name} steigern (Lv. ${worst.min}/${worst.cap})`,
+          title: `${skillName(H(worst.id),cat[worst.id],worst.idx,game,season)} von ${cat[worst.id].name} steigern (Lv. ${worst.min}/${worst.cap})`,
           why: 'Niedrigste Fähigkeit eines Kernhelden.' + (N(R.skillMedals) ? ` ${fmt(R.skillMedals)} Fähigkeitsmedaillen liegen bereit.` : ''),
           step: 'Medaillen hier investieren statt auf Bank-Helden.' });
       }
@@ -372,5 +375,5 @@
     return { mainType, list: out, formation: form };
   }
 
-  global.LWRecommend = { compute, formationInfo, effStars, mainTypeOf, known, skillCount, skillCap, skillName, skillInfo };
+  global.LWRecommend = { compute, formationInfo, effStars, mainTypeOf, known, skillCount, skillCap, skillName, skillInfo, awakeningAvailable };
 })(window);
