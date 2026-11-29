@@ -4,42 +4,41 @@
 
   const STORE_KEY = 'lwat.state.v1';
   const TAB_KEY = 'lwat.tab';
-  let GAME = null;       // data/game.json
-  let BASE_HEROES = [];  // data/heroes.json
+  let GAME = null;
+  let BASE_HEROES = [];
   let state = null;
-  let heroFilter = { type: 'all', owned: false, q: '' };
+  let heroFilter = { type: 'all', owned: false };
+  let heroTab = 'attr';
+  let openHeroId = null;
+  let lastRecs = [];
   let saveTimer = null;
 
   // ---------------------------------------------------------------- utils
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const num = v => (v === '' || v == null || isNaN(Number(v))) ? 0 : Number(v);
+  const known = v => v !== '' && v !== null && v !== undefined && !isNaN(Number(v));
+  const num = v => (known(v) ? Number(v) : 0);
   const fmt = n => num(n).toLocaleString('de-DE');
   const fmtShort = n => {
     n = num(n);
-    if (n >= 1e9) return (n / 1e9).toFixed(2).replace('.', ',') + ' Mrd.';
-    if (n >= 1e6) return (n / 1e6).toFixed(1).replace('.', ',') + ' Mio.';
-    if (n >= 1e3) return (n / 1e3).toFixed(0) + ' Tsd.';
+    if (n >= 1e9) return (n / 1e9).toFixed(2).replace('.', ',') + 'B';
+    if (n >= 1e6) return (n / 1e6).toFixed(1).replace('.', ',') + 'M';
+    if (n >= 1e3) return (n / 1e3).toFixed(1).replace('.', ',') + 'K';
     return String(n);
   };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-  function getPath(obj, path) {
-    return path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
-  }
   function setPath(obj, path, val) {
     const keys = path.split('.');
     let o = obj;
     for (let i = 0; i < keys.length - 1; i++) {
       const k = keys[i];
-      const nextIsIndex = /^\d+$/.test(keys[i + 1]);
-      if (o[k] == null || typeof o[k] !== 'object') o[k] = nextIsIndex ? [] : {};
+      if (o[k] == null || typeof o[k] !== 'object') o[k] = /^\d+$/.test(keys[i + 1]) ? [] : {};
       o = o[k];
     }
     o[keys[keys.length - 1]] = val;
   }
-
   function toast(msg) {
     const t = $('#toast');
     t.textContent = msg; t.hidden = false;
@@ -47,52 +46,61 @@
     toast._t = setTimeout(() => { t.hidden = true; }, 2200);
   }
 
-  // ---------------------------------------------------------------- catalog
-  function catalog() {
-    return BASE_HEROES.concat(state.customHeroes || []);
+  // ---------------------------------------------------------------- icons (eigene Zeichnungen)
+  function typeIcon(t, gold) {
+    const f = gold ? '#ffc93a' : '#ffffff', s = gold ? '#7a3e00' : '#1b2140';
+    const icons = {
+      tank: `<svg viewBox="0 0 34 24"><rect x="3" y="12" width="28" height="9" rx="4.5" fill="${f}" stroke="${s}" stroke-width="1.6"/><circle cx="9" cy="16.5" r="2" fill="${s}"/><circle cx="17" cy="16.5" r="2" fill="${s}"/><circle cx="25" cy="16.5" r="2" fill="${s}"/><path d="M9 12V8.5c0-1.4 1.1-2.5 2.5-2.5h9c1.4 0 2.5 1.1 2.5 2.5V12" fill="${f}" stroke="${s}" stroke-width="1.6"/><rect x="21" y="7" width="11" height="3" rx="1.5" fill="${f}" stroke="${s}" stroke-width="1.4"/></svg>`,
+      missile: `<svg viewBox="0 0 34 24"><path d="M3 13h22l4 4v3H3z" fill="${f}" stroke="${s}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="20" r="2.6" fill="${f}" stroke="${s}" stroke-width="1.5"/><circle cx="23" cy="20" r="2.6" fill="${f}" stroke="${s}" stroke-width="1.5"/><path d="M6 11 22 4l2 3-15 7z" fill="${f}" stroke="${s}" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+      air: `<svg viewBox="0 0 34 24"><path d="M3 4h28" stroke="${s}" stroke-width="3.4" stroke-linecap="round"/><path d="M3 4h28" stroke="${f}" stroke-width="1.6" stroke-linecap="round"/><path d="M17 4v4" stroke="${s}" stroke-width="2"/><path d="M8 12c0-2.2 2-4 5-4h6c3.5 0 6 2.4 6 5.5S22.5 19 19 19h-6c-3 0-5-2-5-4z" fill="${f}" stroke="${s}" stroke-width="1.6"/><path d="M25 13h5l2-3" fill="none" stroke="${s}" stroke-width="2.4" stroke-linecap="round"/><path d="M25 13h5l2-3" fill="none" stroke="${f}" stroke-width="1" stroke-linecap="round"/><path d="M11 19l-2 3h12l-2-3" fill="none" stroke="${s}" stroke-width="1.6"/></svg>`
+    };
+    return icons[t] || '';
   }
-  function catMap() {
-    const m = {};
-    catalog().forEach(h => { m[h.id] = h; });
-    return m;
+  function roleIcon(role) {
+    const inner = {
+      attack: '<path d="M12 7.5l1.6 3.2 3.4.4-2.5 2.4.7 3.4-3.2-1.7-3.2 1.7.7-3.4-2.5-2.4 3.4-.4z" fill="#fff"/><path d="M4.5 9.5c2 .3 3.3 1.2 4 2.6M19.5 9.5c-2 .3-3.3 1.2-4 2.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round" fill="none"/>',
+      defense: '<path d="M12 6.5l5 2v3.5c0 3-2.1 5.3-5 6.3-2.9-1-5-3.3-5-6.3V8.5z" fill="none" stroke="#fff" stroke-width="1.8"/>',
+      support: '<path d="M12 7.5v9M7.5 12h9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>'
+    }[role] || '';
+    return `<svg viewBox="0 0 24 26"><path d="M12 1.5l9.5 3.8v7.4c0 6-4.1 10.4-9.5 12-5.4-1.6-9.5-6-9.5-12V5.3z" fill="#9aa9cf" stroke="#3e4a74" stroke-width="1.5"/><path d="M12 3.6l7.6 3v6.1c0 4.8-3.2 8.4-7.6 9.8-4.4-1.4-7.6-5-7.6-9.8V6.6z" fill="#6d7fb3"/>${inner}</svg>`;
   }
+  function bust(letter) {
+    return `<svg viewBox="0 0 100 110" preserveAspectRatio="xMidYMax meet"><circle cx="50" cy="38" r="22" fill="rgba(255,255,255,.28)"/><path d="M8 110c2-28 20-44 42-44s40 16 42 44z" fill="rgba(255,255,255,.28)"/><text x="50" y="100" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="30" fill="#fff" stroke="#10142a" stroke-width="3" paint-order="stroke">${esc(letter)}</text></svg>`;
+  }
+  const crest = '<svg class="crest" viewBox="0 0 26 22"><path d="M2 3l5 2 6-4 6 4 5-2-2 10c-1 5-5 8-9 9-4-1-8-4-9-9z" fill="#ffb21f" stroke="#7a3e00" stroke-width="1.6"/><path d="M7 7l12 9M19 7L7 16" stroke="#c2410c" stroke-width="2.6" stroke-linecap="round"/></svg>';
 
-  // ---------------------------------------------------------------- state
-  function emptyGear() {
-    const g = {};
-    GAME.gear.slots.forEach(s => { g[s.id] = { r: 0, l: 0, s: 0 }; });
-    return g;
-  }
+  // ---------------------------------------------------------------- catalog & state
+  const catalog = () => BASE_HEROES.concat(state.customHeroes || []);
+  function catMap() { const m = {}; catalog().forEach(h => { m[h.id] = h; }); return m; }
+  function emptyGear() { const g = {}; GAME.gear.slots.forEach(s => { g[s.id] = { r: 0, l: 0, s: 0 }; }); return g; }
   function defaultHero() {
     return {
       owned: false, rarity: '', level: 1, stars: 0, starStep: 0, power: '',
-      skills: Array(GAME.hero.skillCount).fill(1), ew: 0, awaken: 0, gear: emptyGear(), note: ''
+      atk: '', hp: '', def: '', cap: '',
+      skills: Array(GAME.hero.skillCount).fill(1),
+      ew: 0, ewOwned: false, ewSkills: Array(GAME.hero.ewSkillCount).fill(0), awaken: 0,
+      gear: emptyGear(), note: ''
     };
   }
   function defaultState() {
     return {
-      version: 1,
-      updatedAt: null,
-      profile: { name: '', server: '', alliance: '', hq: '', power: '', troopTier: '', mainType: 'auto' },
+      version: 2, updatedAt: null,
+      profile: { name: '', server: '', alliance: '', hq: '', power: '', troopTier: '', season: '', mainType: 'auto' },
       heroes: {},
-      squads: [1, 2, 3, 4].map(i => ({ name: `Squad ${i}`, power: '', heroes: [null, null, null, null, null] })),
-      drone: { level: '', boost: '', components: {}, chips: { tank: {}, air: {}, missile: {} } },
+      squads: [1, 2, 3, 4].map(i => ({ name: `Truppe ${i}`, power: '', heroes: [null, null, null, null, null] })),
+      drone: { level: '', boost: '', power: '', components: {}, chips: { tank: {}, air: {}, missile: {} } },
       gorilla: { unlocked: false, bond: 0, training: {}, promotion: '', skills: [], squad: '1', power: '' },
-      resources: {},
-      custom: [],
-      history: [],
-      customHeroes: []
+      resources: {}, custom: [], history: [], customHeroes: []
     };
   }
   function normalize(s) {
-    const d = defaultState();
-    const out = Object.assign(d, s || {});
+    const out = Object.assign(defaultState(), s || {});
     out.profile = Object.assign(defaultState().profile, out.profile || {});
     out.drone = Object.assign(defaultState().drone, out.drone || {});
     out.drone.chips = Object.assign({ tank: {}, air: {}, missile: {} }, out.drone.chips || {});
     out.gorilla = Object.assign(defaultState().gorilla, out.gorilla || {});
     if (!Array.isArray(out.squads)) out.squads = defaultState().squads;
-    while (out.squads.length < 4) out.squads.push({ name: `Squad ${out.squads.length + 1}`, power: '', heroes: [null, null, null, null, null] });
+    while (out.squads.length < 4) out.squads.push({ name: `Truppe ${out.squads.length + 1}`, power: '', heroes: [null, null, null, null, null] });
     out.squads.forEach(sq => { sq.heroes = (sq.heroes || []).concat([null, null, null, null, null]).slice(0, 5); });
     ['custom', 'history', 'customHeroes'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
     return out;
@@ -103,40 +111,34 @@
     if (!h.gear) h.gear = emptyGear();
     GAME.gear.slots.forEach(s => { if (!h.gear[s.id]) h.gear[s.id] = { r: 0, l: 0, s: 0 }; });
     if (!Array.isArray(h.skills)) h.skills = Array(GAME.hero.skillCount).fill(1);
+    if (!Array.isArray(h.ewSkills)) h.ewSkills = Array(GAME.hero.ewSkillCount).fill(0);
     return h;
   }
   function load() {
     try { state = normalize(JSON.parse(localStorage.getItem(STORE_KEY) || 'null')); }
     catch (e) { state = defaultState(); }
   }
+  function writeNow() { saveTimer = null; try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { toast('Speichern fehlgeschlagen'); } }
   function save(immediate) {
     state.updatedAt = new Date().toISOString();
-    const el = $('#saveState');
-    el.textContent = '● speichert …'; el.classList.add('dirty');
     clearTimeout(saveTimer);
-    const run = () => {
-      try {
-        localStorage.setItem(STORE_KEY, JSON.stringify(state));
-        el.textContent = '● gespeichert'; el.classList.remove('dirty');
-      } catch (e) { el.textContent = '● Speichern fehlgeschlagen'; }
-    };
-    if (immediate) run(); else saveTimer = setTimeout(run, 350);
-    save.flush = () => { if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; run(); } };
+    if (immediate) writeNow(); else saveTimer = setTimeout(writeNow, 300);
   }
+  const flush = () => { if (saveTimer) { clearTimeout(saveTimer); writeNow(); } };
 
-  // ---------------------------------------------------------------- small render helpers
-  const TYPES = () => GAME.types;
-  function typeBadge(t) { return `<span class="badge ${t}">${esc(GAME.types[t]?.label || t)}</span>`; }
-  function tierBadge(t) { return `<span class="badge tier-${esc(t)}">${esc(t)}</span>`; }
-  function rarityBadge(r) { return r ? `<span class="badge ${String(r).toLowerCase()}">${esc(r)}</span>` : ''; }
+  // ---------------------------------------------------------------- render helpers
   function starsHtml(stars, step) {
     let s = '';
-    for (let i = 1; i <= GAME.hero.maxStars; i++) s += i <= stars ? '★' : '<span class="off">★</span>';
-    return `<span class="stars">${s}${step ? `<span class="step">+${step}</span>` : ''}</span>`;
+    for (let i = 1; i <= GAME.hero.maxStars; i++) {
+      if (i <= stars) s += '★';
+      else if (i === stars + 1 && step) s += '<span class="half">★</span>';
+      else s += '<span class="off">★</span>';
+    }
+    return `<span class="stars">${s}</span>`;
   }
   function numInput(path, val, opts = {}) {
-    const { min = 0, max = '', step = 1, rerender = '', placeholder = '' } = opts;
-    return `<input type="number" inputmode="numeric" data-bind="${path}" data-type="num" ${rerender ? `data-rerender="${rerender}"` : ''} value="${val === '' || val == null ? '' : esc(val)}" min="${min}" ${max !== '' ? `max="${max}"` : ''} step="${step}" placeholder="${esc(placeholder)}">`;
+    const { min = 0, max = '', rerender = '', placeholder = '' } = opts;
+    return `<input type="number" inputmode="numeric" data-bind="${path}" data-type="num" ${rerender ? `data-rerender="${rerender}"` : ''} value="${known(val) ? esc(val) : ''}" min="${min}" ${max !== '' ? `max="${max}"` : ''} placeholder="${esc(placeholder)}">`;
   }
   function textInput(path, val, placeholder = '') {
     return `<input type="text" data-bind="${path}" data-type="str" value="${esc(val ?? '')}" placeholder="${esc(placeholder)}">`;
@@ -146,22 +148,15 @@
     return `<select data-bind="${path}" data-type="${type}" ${rerender ? `data-rerender="${rerender}"` : ''}>${options.map(o =>
       `<option value="${esc(o.value)}" ${String(o.value) === String(val ?? '') ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`;
   }
-  function field(label, inner) { return `<div class="field"><label>${esc(label)}</label>${inner}</div>`; }
-  function pct(v) { return clamp(Math.round(v * 100), 0, 100); }
+  const field = (label, inner) => `<div class="field"><label>${esc(label)}</label>${inner}</div>`;
   function progressRow(label, frac) {
-    const p = pct(frac);
-    return `<div class="progress-row"><span>${esc(label)}</span><div class="bar"><span style="width:${p}%"></span></div><span class="pct">${p} %</span></div>`;
+    const p = clamp(Math.round(frac * 100), 0, 100);
+    return `<div class="progress-row"><span>${esc(label)}</span><div class="bar"><span style="width:${p}%"></span></div><span class="pct">${p}%</span></div>`;
   }
+  const squadOf = id => state.squads.findIndex(s => s.heroes.includes(id));
 
   // ---------------------------------------------------------------- views
-  const views = {
-    overview: renderOverview,
-    heroes: renderHeroes,
-    squads: renderSquads,
-    drone: renderDrone,
-    gorilla: renderGorilla,
-    more: renderMore
-  };
+  const views = { overview: renderOverview, heroes: renderHeroes, squads: renderSquads, drone: renderDrone, gorilla: renderGorilla, more: renderMore };
   let currentTab = 'overview';
 
   function showTab(tab) {
@@ -171,7 +166,7 @@
     $$('#tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     $$('.view').forEach(v => v.classList.toggle('active', v.dataset.view === tab));
     render(tab);
-    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+    window.scrollTo(0, 0);
   }
   function render(tab = currentTab) {
     const el = $(`.view[data-view="${tab}"]`);
@@ -181,15 +176,17 @@
   function renderHeader() {
     const p = state.profile;
     $('#brandTitle').textContent = p.name || 'Commander';
-    $('#brandSub').textContent = [p.server ? `Server #${p.server}` : '', p.alliance ? `[${p.alliance}]` : '', p.hq ? `HQ ${p.hq}` : ''].filter(Boolean).join(' · ') || 'Last War: Survival · Account-Tracker';
+    $('#brandSub').textContent = [p.server ? `#${p.server}` : '', p.alliance ? `[${p.alliance}]` : '', p.hq ? `HQ ${p.hq}` : '', p.season ? `Saison ${p.season}` : ''].filter(Boolean).join(' · ') || 'Last War: Survival · Account-Tracker';
     $('#avatar').textContent = (p.name || 'LW').replace(/[^A-Za-zÄÖÜäöü0-9]/g, '').slice(0, 2).toUpperCase() || 'LW';
     $('#powerTop').textContent = p.power ? fmtShort(p.power) : '–';
+    const r = LWRecommend.compute(state, catalog(), GAME).list;
+    if (currentTab !== 'overview') lastRecs = r;
+    $('#ticker').innerHTML = r.length
+      ? `Main-Fokus: <b>${esc(r[0].title)}</b>${r[1] ? ` &nbsp;✦&nbsp; Danach: ${esc(r[1].title)}` : ''}${r[2] ? ` &nbsp;✦&nbsp; ${esc(r[2].title)}` : ''}`
+      : 'Willkommen, Commander!';
   }
 
-  // ---------- Overview / Fokus
-  function computeRecs() {
-    return LWRecommend.compute(state, catalog(), GAME);
-  }
+  // ---------- Fokus
   function areaProgress() {
     const cm = catMap();
     const sq1 = state.squads[0].heroes.filter(id => id && cm[id] && state.heroes[id]?.owned);
@@ -200,10 +197,13 @@
       let g = 0, gm = 0;
       sq1.forEach(id => GAME.gear.slots.forEach(s => {
         const x = (H(id).gear || {})[s.id] || {};
+        if (!known(x.r)) return;
         g += Math.min(num(x.r), 3) / 3 * 0.4 + num(x.l) / GAME.gear.maxLevel * 0.3 + num(x.s) / GAME.gear.maxStars * 0.3; gm++;
       }));
-      res.gear = gm ? g / gm : 0;
-      res.skills = sq1.reduce((a, id) => a + (H(id).skills || []).reduce((x, y) => x + num(y), 0) / (GAME.hero.skillCount * GAME.hero.maxSkill), 0) / sq1.length;
+      res.gear = gm ? g / gm : null;
+      let sk = 0, sn = 0;
+      sq1.forEach(id => (H(id).skills || []).forEach(v => { if (known(v)) { sk += num(v) / GAME.hero.maxSkill; sn++; } }));
+      res.skills = sn ? sk / sn : null;
     }
     const comps = GAME.drone.components.map(c => num(state.drone.components[c.id]));
     const cmax = Math.max(1, ...comps);
@@ -212,400 +212,390 @@
     res.gorilla = state.gorilla.unlocked ? Math.min(1, tr.reduce((a, b) => a + b, 0) / (tr.length * GAME.gorilla.deployTraining)) : 0;
     return res;
   }
-
+  function recHtml(r, i, isTop) {
+    return `<div class="rec ${isTop ? 'top' : ''}">
+      <div class="rank">${i + 1}</div>
+      <div class="body"><div class="cat">${esc(r.cat)}</div><div class="title">${esc(r.title)}</div><div class="why">${esc(r.why)}</div><div class="step">▶ ${esc(r.step)}</div></div>
+      ${r.go ? `<button class="btn small" data-action="go" data-i="${i}">Los</button>` : ''}
+    </div>`;
+  }
   function renderOverview() {
     const cm = catMap();
-    const { list, mainType, formation } = computeRecs();
+    const { list, mainType, formation } = LWRecommend.compute(state, catalog(), GAME);
+    lastRecs = list;
     const top = list.slice(0, 3), rest = list.slice(3, 12);
     const p = state.profile;
     const owned = Object.keys(state.heroes).filter(id => state.heroes[id].owned && cm[id]);
-    const urCount = owned.filter(id => (state.heroes[id].rarity || cm[id].rarity) === 'UR').length;
-    const squadPower = state.squads.reduce((a, s) => a + num(s.power), 0);
     const prog = areaProgress();
-
-    const recHtml = (r, i, isTop) => `
-      <div class="rec ${isTop ? 'top' : ''}">
-        <div class="rank">${i + 1}</div>
-        <div class="body">
-          <div class="cat">${esc(r.cat)}</div>
-          <div class="title">${esc(r.title)}</div>
-          <div class="why">${esc(r.why)}</div>
-          <div class="step">${esc(r.step)}</div>
-        </div>
-      </div>`;
-
     const first = top[0];
+    const seasonOpts = [{ value: '', label: 'unbekannt' }].concat([1, 2, 3, 4, 5, 6, 7, 8].map(n => ({ value: n, label: `Saison ${n}` })));
+    const lightHead = t => `<h3 class="center" style="color:#2a3150;text-shadow:none;margin-bottom:10px">${t}</h3>`;
+
     return `
       ${first ? `
-      <div class="card focus-hero">
-        <div class="kicker">Main-Fokus jetzt</div>
+      <div class="focus-hero">
+        <div class="kicker">Main-Fokus</div>
         <h2>${esc(first.title)}</h2>
         <p>${esc(first.why)}</p>
+        ${first.go ? `<button class="btn wide" data-action="go" data-i="0">Los</button>` : ''}
       </div>` : ''}
 
       <div class="stats">
-        <div class="stat"><div class="label">Gesamt-Kampfkraft</div><div class="value gold">${p.power ? fmtShort(p.power) : '–'}</div></div>
-        <div class="stat"><div class="label">Haupttyp</div><div class="value blue">${esc(GAME.types[mainType].label)}</div></div>
-        <div class="stat"><div class="label">Squad 1 Formation</div><div class="value" style="font-size:15px">${esc(formation.label)}</div></div>
-        <div class="stat"><div class="label">Helden (UR)</div><div class="value">${owned.length} <span class="muted small">(${urCount})</span></div></div>
+        <div class="stat"><div class="label">Kampfkraft</div><div class="value gold">${p.power ? fmtShort(p.power) : '–'}</div></div>
+        <div class="stat"><div class="label">Haupttyp</div><div class="value">${esc(GAME.types[mainType].label)}</div></div>
+        <div class="stat"><div class="label">Formation T1</div><div class="value" style="font-size:16px">${esc(formation.label)}</div></div>
+        <div class="stat"><div class="label">Helden</div><div class="value">${owned.length}/${catalog().length}</div></div>
       </div>
 
-      <div class="grid grid-2">
-        <div class="card">
-          <h3>🎯 Deine Top 3</h3>
-          ${top.map((r, i) => recHtml(r, i, true)).join('') || '<div class="empty">Keine Empfehlungen – alles im grünen Bereich.</div>'}
-        </div>
-        <div class="card">
-          <h3>📈 Fortschritt Squad 1</h3>
-          ${prog.stars != null ? progressRow('Sterne', prog.stars) + progressRow('Ausrüstung', prog.gear) + progressRow('Skills', prog.skills) : '<p class="muted small">Weise Squad 1 Helden zu, um den Fortschritt zu sehen.</p>'}
-          ${progressRow('Drohne (Balance)', prog.droneBalance)}
-          ${progressRow('Gorilla-Training', prog.gorilla)}
-          <hr class="sep">
-          <div class="kv">
-            <span class="k">Squad-Kampfkraft (Summe)</span><span class="v">${squadPower ? fmtShort(squadPower) : '–'}</span>
-            <span class="k">Drohne</span><span class="v">${state.drone.level ? 'Lv. ' + esc(state.drone.level) : '–'}</span>
-            <span class="k">Gorilla</span><span class="v">${state.gorilla.unlocked ? esc(GAME.gorilla.bondRanks[num(state.gorilla.bond)] || '–') : 'nicht frei'}</span>
-            <span class="k">Truppenstufe</span><span class="v">${p.troopTier ? 'T' + esc(p.troopTier) : '–'}</span>
-          </div>
-        </div>
+      <div class="sheet-light">
+        ${lightHead('Deine Top 3')}
+        ${top.map((r, i) => recHtml(r, i, true)).join('') || '<div class="empty">Alles im grünen Bereich.</div>'}
       </div>
 
-      ${rest.length ? `
       <div class="card">
-        <h3>Danach</h3>
-        ${rest.map((r, i) => recHtml(r, i + 3, false)).join('')}
-      </div>` : ''}
+        <h3>Fortschritt Truppe 1</h3>
+        ${prog.stars != null ? progressRow('Sterne', prog.stars) : '<p class="center small">Weise Truppe 1 Helden zu, um den Fortschritt zu sehen.</p>'}
+        ${prog.gear != null ? progressRow('Ausrüstung', prog.gear) : ''}
+        ${prog.skills != null ? progressRow('Fähigkeiten', prog.skills) : ''}
+        ${progressRow('Drohne', prog.droneBalance)}
+        ${progressRow('Gorilla', prog.gorilla)}
+      </div>
 
-      <div class="card">
-        <h3>👤 Profil</h3>
+      ${rest.length ? `<div class="sheet-light">${lightHead('Danach')}${rest.map((r, i) => recHtml(r, i + 3, false)).join('')}</div>` : ''}
+
+      <div class="card" id="profileCard">
+        <h3>Profil</h3>
         <div class="field-row">
-          ${field('Spielername', textInput('profile.name', p.name, 'z. B. Commander'))}
+          ${field('Spielername', textInput('profile.name', p.name, 'Commander'))}
           ${field('Server', textInput('profile.server', p.server, 'z. B. 1234'))}
           ${field('Allianz', textInput('profile.alliance', p.alliance, 'Kürzel'))}
         </div>
         <div class="field-row">
           ${field('HQ-Level', numInput('profile.hq', p.hq, { min: 1, max: 40 }))}
-          ${field('Gesamt-Kampfkraft', numInput('profile.power', p.power, { placeholder: 'z. B. 85000000' }))}
+          ${field('Gesamt-Kampfkraft', numInput('profile.power', p.power))}
           ${field('Truppenstufe (T)', numInput('profile.troopTier', p.troopTier, { min: 1, max: 12 }))}
-          ${field('Haupttyp', select('profile.mainType', p.mainType, [{ value: 'auto', label: 'Automatisch (Squad 1)' }].concat(Object.keys(GAME.types).map(t => ({ value: t, label: GAME.types[t].label }))), { rerender: 'overview' }))}
+          ${field('Saison', select('profile.season', p.season, seasonOpts, { type: 'num', rerender: 'overview' }))}
+          ${field('Haupttyp', select('profile.mainType', p.mainType, [{ value: 'auto', label: 'Automatisch' }].concat(Object.keys(GAME.types).map(t => ({ value: t, label: GAME.types[t].label }))), { rerender: 'overview' }))}
         </div>
-        <div class="btn-row">
-          <button class="btn primary" data-action="snapshot">📸 Stand im Verlauf speichern</button>
-        </div>
+        <div class="btn-row"><button class="btn green" data-action="snapshot">Stand speichern</button></div>
       </div>
-
-      <p class="note">${esc(GAME.season.name)}: ${esc(GAME.season.note)} Die Empfehlungen sind Faustregeln aus Community-Guides – du kannst die Gewichte in <span class="mono">data/game.json</span> anpassen.</p>
+      <p class="note">${esc(GAME.season.note)} Die Empfehlungen sind Faustregeln aus Community-Guides – Gewichte in data/game.json.</p>
     `;
   }
 
-  // ---------- Heroes
+  // ---------- Helden-Liste
   function renderHeroes() {
-    const cm = catalog();
-    let list = cm.slice();
+    let list = catalog().slice();
     if (heroFilter.type !== 'all') list = list.filter(h => h.type === heroFilter.type);
     if (heroFilter.owned) list = list.filter(h => state.heroes[h.id]?.owned);
-    if (heroFilter.q) list = list.filter(h => h.name.toLowerCase().includes(heroFilter.q.toLowerCase()));
-    const ts = GAME.tierScore;
+    const rarScore = { UR: 3, SSR: 2, SR: 1 };
+    const sq = id => { const i = squadOf(id); return i < 0 ? 9 : i; };
     list.sort((a, b) => {
-      const oa = state.heroes[a.id]?.owned ? 1 : 0, ob = state.heroes[b.id]?.owned ? 1 : 0;
+      const ha = state.heroes[a.id] || {}, hb = state.heroes[b.id] || {};
+      const oa = ha.owned ? 1 : 0, ob = hb.owned ? 1 : 0;
       if (oa !== ob) return ob - oa;
-      return (ts[b.tier] || 0) - (ts[a.tier] || 0) || a.name.localeCompare(b.name);
+      const ra = rarScore[ha.rarity || a.rarity] || 0, rb = rarScore[hb.rarity || b.rarity] || 0;
+      if (ra !== rb) return rb - ra;
+      return sq(a.id) - sq(b.id) || num(hb.level) - num(ha.level) || a.name.localeCompare(b.name);
     });
     const ownedN = Object.values(state.heroes).filter(h => h.owned).length;
-
-    const chip = (val, label) => `<button class="chip ${heroFilter.type === val ? 'active' : ''}" data-action="hfilter" data-val="${val}">${label}</button>`;
+    const tab = (val, inner, label) => `<button class="tab ${heroFilter.type === val ? 'active' : ''}" data-action="hfilter" data-val="${val}" aria-label="${label}">${inner}</button>`;
     return `
-      <div class="section-head">
-        <div><h2>Helden</h2><p>${ownedN} von ${cm.length} erfasst · antippen zum Bearbeiten</p></div>
+      <div class="section-head"><h2>Helden-Liste</h2><p>${ownedN} von ${catalog().length} erfasst · Karte antippen zum Bearbeiten</p></div>
+      <div class="tabs">
+        ${tab('all', 'Alles', 'Alles')}${tab('tank', typeIcon('tank'), 'Panzer')}${tab('missile', typeIcon('missile'), 'Rakete')}${tab('air', typeIcon('air'), 'Flugzeug')}
       </div>
-      <div class="chips">
-        ${chip('all', 'Alle')}
-        ${Object.keys(GAME.types).map(t => chip(t, GAME.types[t].label)).join('')}
-        <button class="chip ${heroFilter.owned ? 'active' : ''}" data-action="howned">Nur meine</button>
-      </div>
-      <div class="field"><input type="text" id="heroSearch" placeholder="Held suchen …" value="${esc(heroFilter.q)}"></div>
-      <div class="grid grid-hero">
-        ${list.map(h => heroCard(h)).join('') || '<div class="empty">Keine Treffer.</div>'}
-      </div>
-    `;
+      <div class="sheet-light">
+        <div class="chips"><button class="chip ${heroFilter.owned ? 'active' : ''}" data-action="howned">Nur meine</button></div>
+        <div class="grid-hero">${list.map(heroCard).join('') || '<div class="empty" style="grid-column:1/-1;color:#2a3150">Keine Helden.</div>'}</div>
+      </div>`;
   }
   function heroCard(c) {
-    const h = state.heroes[c.id];
-    const owned = h?.owned;
-    const rar = (h?.rarity) || c.rarity;
-    const inSquad = state.squads.findIndex(s => s.heroes.includes(c.id));
-    const gearDots = owned ? GAME.gear.slots.map(s => `<span class="gear-dot r${num(h.gear?.[s.id]?.r)}"></span>`).join('') : '';
+    const h = state.heroes[c.id] || {};
+    const owned = h.owned;
+    const rar = h.rarity || c.rarity;
+    const sq = squadOf(c.id);
     return `
       <button class="hero-card rar-${esc(rar)} ${owned ? '' : 'unowned'}" data-action="hero" data-id="${esc(c.id)}" aria-label="${esc(c.name)}">
-        <span class="rays"></span>
-        <span class="type-ic" title="${esc(GAME.types[c.type]?.label)}">${typeIcon(c.type)}</span>
-        <span class="tier">${tierBadge(c.tier)}</span>
-        ${inSquad >= 0 && owned ? `<span class="squad-tag">S${inSquad + 1}</span>` : ''}
-        <span class="portrait">${esc(c.name.charAt(0))}</span>
-        <span class="foot">
-          ${owned ? `<span class="lv">Lv.${num(h.level) || 1}</span>` : ''}
-          <span class="name" style="display:block">${esc(c.name)}</span>
-          ${owned ? `<span style="display:block">${starsHtml(num(h.stars), num(h.starStep))}</span><span class="gear-dots">${gearDots}</span>`
-                  : `<span class="small" style="display:block;color:#ddd">+ erfassen</span>`}
-        </span>
+        <span class="bust">${bust('')}</span>
+        <span class="role-ic" title="${esc(GAME.roles[c.role])}">${roleIcon(c.role)}</span>
+        ${owned && sq >= 0 ? `<span class="squad-no">${sq + 1}</span>` : ''}
+        <span class="name">${esc(c.name)}</span>
+        <span class="lvl">${typeIcon(c.type, owned && (h.ewOwned || num(h.ew) > 0))}${owned ? `Lv.${num(h.level) || 1}` : ''}</span>
+        <span class="foot">${owned ? starsHtml(num(h.stars), num(h.starStep)) : '<span class="add">+ erfassen</span>'}</span>
       </button>`;
   }
-  function typeIcon(t) {
-    const icons = {
-      tank: '<svg viewBox="0 0 24 24" fill="#7ee8ff"><rect x="2" y="13" width="20" height="6" rx="3"/><rect x="6" y="8" width="10" height="5" rx="1.5"/><rect x="15" y="9.5" width="8" height="2" rx="1"/></svg>',
-      air: '<svg viewBox="0 0 24 24" fill="#d4c2ff"><path d="M12 1.5l2 7 8 5v2.5l-8-2.5v4.5l2.5 2V22L12 20.8 7.5 22v-2l2.5-2v-4.5l-8 2.5v-2.5l8-5z"/></svg>',
-      missile: '<svg viewBox="0 0 24 24" fill="#ffb0b0"><path d="M12 1c2.5 2 4 5 4 9v7l2.5 3v2h-4l-1-2h-3l-1 2h-4v-2L8 17v-7c0-4 1.5-7 4-9z"/></svg>'
-    };
-    return icons[t] || '';
-  }
 
-  function openHero(id) {
+  // ---------- Helden-Detail (Attribute | Fähigkeiten | Rang | Exklusive Waffen)
+  function openHero(id, tab) {
+    if (!catMap()[id]) return;
+    ensureHero(id);
+    openHeroId = id;
+    if (tab) heroTab = tab;
+    openSheet(heroSheetHtml(id), () => { openHeroId = null; render(currentTab); });
+  }
+  function refreshHeroSheet() {
+    if (!openHeroId) return;
+    const sh = $('#sheet'), y = sh.scrollTop;
+    sh.innerHTML = heroSheetHtml(openHeroId);
+    sh.scrollTop = y;
+  }
+  function heroSheetHtml(id) {
     const c = catMap()[id];
-    if (!c) return;
     const h = ensureHero(id);
     const base = `heroes.${id}`;
-    const rarOpts = ['', 'SR', 'SSR', 'UR'].map(r => ({ value: r, label: r || `Standard (${c.rarity})` }));
-    const gearHtml = GAME.gear.slots.map(s => {
-      const g = h.gear[s.id];
-      const prioIdx = (GAME.gear.priorityByRole[c.role] || []).indexOf(s.id);
-      return `
-        <div class="gear-box g${num(g.r)}">
-          <div class="gt"><span>${esc(s.label)}</span><span class="muted small">Prio ${prioIdx + 1}</span></div>
-          ${field('Seltenheit', select(`${base}.gear.${s.id}.r`, g.r, GAME.gear.rarities.map((r, i) => ({ value: i, label: r })), { type: 'num' }))}
-          <div class="field-row">
-            ${field('Level', numInput(`${base}.gear.${s.id}.l`, g.l, { max: GAME.gear.maxLevel }))}
-            ${field('Sterne', numInput(`${base}.gear.${s.id}.s`, g.s, { max: GAME.gear.maxStars }))}
+    const rar = h.rarity || c.rarity;
+    const hasEw = h.ewOwned || num(h.ew) > 0;
+    const tabs = [['attr', 'Attribute'], ['skills', 'Fähigkeiten'], ['rank', 'Rang'], ['ew', 'Exklusive Waffen']];
+    let body = '';
+
+    if (heroTab === 'attr') {
+      const rarOpts = [{ value: '', label: `Standard (${c.rarity})` }, { value: 'SR', label: 'SR' }, { value: 'SSR', label: 'SSR' }, { value: 'UR', label: 'UR' }];
+      const gearOpts = [{ value: '', label: '? unbekannt' }].concat(GAME.gear.rarities.map((r, i) => ({ value: i, label: r })));
+      const tiles = GAME.gear.slots.map(s => {
+        const g = h.gear[s.id];
+        const pips = Array.from({ length: GAME.gear.maxStars }, (_, i) => `<span class="pip ${i < num(g.s) ? 'on' : ''}"></span>`).join('');
+        return `<div class="gear-tile g${known(g.r) ? num(g.r) : 0}">
+          <div class="gl">Lv.${known(g.l) ? num(g.l) : '?'}</div>
+          <div class="gn">${esc(s.label)}</div>
+          <div class="pips">${pips}</div>
+          ${select(`${base}.gear.${s.id}.r`, known(g.r) ? g.r : '', gearOpts, { type: 'num', rerender: 'hero' })}
+          <div class="field-row" style="gap:6px;grid-template-columns:1fr 1fr">
+            ${numInput(`${base}.gear.${s.id}.l`, g.l, { max: GAME.gear.maxLevel, rerender: 'hero', placeholder: 'Lv' })}
+            ${numInput(`${base}.gear.${s.id}.s`, g.s, { max: GAME.gear.maxStars, rerender: 'hero', placeholder: '★' })}
           </div>
         </div>`;
-    }).join('');
-
-    openSheet(`
-      <div class="sheet-head rar-${esc(h.rarity || c.rarity)}">
-        <div>
-          <h2>${esc(c.name)}</h2>
-          <div class="badges" style="display:flex;gap:4px;margin-top:6px">${typeBadge(c.type)}${tierBadge(c.tier)}<span class="badge">${esc(GAME.roles[c.role])}</span>${c.awaken ? '<span class="badge tier-S">Erwachen</span>' : ''}</div>
+      }).join('');
+      body = `
+        <div class="gear-grid">${tiles}</div>
+        <div class="big-lv">LV ${num(h.level) || 1}</div>
+        <div class="stats">
+          <div class="stat"><div class="label">Angriff</div>${numInput(`${base}.atk`, h.atk)}</div>
+          <div class="stat"><div class="label">HP</div>${numInput(`${base}.hp`, h.hp)}</div>
+          <div class="stat"><div class="label">Verteidigung</div>${numInput(`${base}.def`, h.def)}</div>
+          <div class="stat"><div class="label">Truppenkap.</div>${numInput(`${base}.cap`, h.cap)}</div>
         </div>
-        <button class="sheet-close" data-action="close" aria-label="Schließen">×</button>
-      </div>
+        <div class="card">
+          <label class="check" style="justify-content:center;margin-bottom:10px"><input type="checkbox" data-bind="${base}.owned" data-type="bool" data-rerender="hero" ${h.owned ? 'checked' : ''}> Besitze ich</label>
+          <div class="field-row">
+            ${field('Level', numInput(`${base}.level`, h.level, { min: 1, max: GAME.hero.maxLevel, rerender: 'hero' }))}
+            ${field('Kampfkraft', numInput(`${base}.power`, h.power, { rerender: 'hero' }))}
+            ${field('Seltenheit', select(`${base}.rarity`, h.rarity, rarOpts, { rerender: 'hero' }))}
+          </div>
+          ${field('Notiz', `<textarea rows="2" data-bind="${base}.note" data-type="str" placeholder="z. B. Splitter-Plan">${esc(h.note)}</textarea>`)}
+        </div>`;
+    } else if (heroTab === 'skills') {
+      body = '<h4>Fähigkeiten</h4>' + GAME.hero.skillLabels.map((l, i) => {
+        const v = h.skills[i];
+        const max = known(v) && num(v) >= GAME.hero.maxSkill;
+        return `<div class="skill">
+          <div class="skill-ic ${max ? 'max' : ''}">${i + 1}</div>
+          <div>
+            <div class="sn">${esc(l)} <span class="sl">Lv.${known(v) ? num(v) : '?'}<small>/${GAME.hero.maxSkill}</small></span></div>
+            ${numInput(`${base}.skills.${i}`, v, { min: 1, max: GAME.hero.maxSkill, rerender: 'hero', placeholder: 'Level' })}
+          </div>
+        </div>`;
+      }).join('') + '<div class="btn-row"><button class="btn green" data-action="skillsmax">Alle auf Max</button></div>';
+    } else if (heroTab === 'rank') {
+      const sq = squadOf(id);
+      body = `
+        <div class="card center">
+          <div class="star-pick" data-star-path="${base}.stars">
+            ${Array.from({ length: GAME.hero.maxStars }, (_, i) => `<button type="button" class="${i < num(h.stars) ? 'on' : ''}" data-action="star" data-val="${i + 1}" aria-label="${i + 1} Sterne">★</button>`).join('')}
+            <button type="button" class="zero" data-action="star" data-val="0" style="background:none;border:0;cursor:pointer">0</button>
+          </div>
+          <div class="disp" style="font-size:24px;margin:6px 0 10px;text-shadow:var(--outline)">★${num(h.stars)}${num(h.starStep) ? ` +${num(h.starStep)}` : ''}</div>
+          ${field(`Zwischenstufe zum nächsten Stern (0–${GAME.hero.starSteps})`, numInput(`${base}.starStep`, h.starStep, { max: GAME.hero.starSteps, rerender: 'hero' }))}
+        </div>
+        <div class="rows">
+          <div class="row"><span>Typ</span><span class="v">${esc(GAME.types[c.type].label)}</span></div>
+          <div class="row"><span>Rolle</span><span class="v">${esc(GAME.roles[c.role])}</span></div>
+          <div class="row"><span>Meta-Stufe (Saison 6)</span><span class="v">${esc(c.tier)}</span></div>
+          <div class="row"><span>Truppe</span><span class="v">${sq < 0 ? '–' : sq + 1}</span></div>
+        </div>`;
+    } else {
+      body = `
+        <div class="card">
+          <h3>Exklusive Waffe</h3>
+          <label class="check" style="justify-content:center;margin-bottom:10px"><input type="checkbox" data-bind="${base}.ewOwned" data-type="bool" data-rerender="hero" ${hasEw ? 'checked' : ''}> Exklusivwaffe freigeschaltet</label>
+          <div class="big-lv" style="margin:0 0 8px">Lv.${known(h.ew) ? num(h.ew) : '?'}</div>
+          ${field(`Waffen-Level (0–${GAME.hero.maxEw})`, numInput(`${base}.ew`, h.ew, { max: GAME.hero.maxEw, rerender: 'hero', placeholder: 'Level' }))}
+          <h4>EW-Fähigkeiten</h4>
+          <div class="field-row">${Array.from({ length: GAME.hero.ewSkillCount }, (_, i) => field(`Fähigkeit ${i + 1}`, numInput(`${base}.ewSkills.${i}`, h.ewSkills[i], { rerender: 'hero' }))).join('')}</div>
+        </div>
+        ${c.awaken ? `<div class="card">
+          <h3>Erwachen</h3>
+          ${field('Erwachen-Sterne', numInput(`${base}.awaken`, h.awaken, { max: GAME.hero.maxAwaken, rerender: 'hero' }))}
+          <p class="note">Ab Saison ${GAME.season.awakenFrom}. Voraussetzung: 5 Sterne + Exklusivwaffe Lv. ${GAME.hero.ewAwakenGate}.</p>
+        </div>` : ''}`;
+    }
 
-      <label class="check"><input type="checkbox" data-bind="${base}.owned" data-type="bool" ${h.owned ? 'checked' : ''}> Besitze ich</label>
-
-      <h4>Basis</h4>
-      <div class="field-row">
-        ${field('Seltenheit', select(`${base}.rarity`, h.rarity, rarOpts))}
-        ${field('Level', numInput(`${base}.level`, h.level, { min: 1, max: GAME.hero.maxLevel }))}
-        ${field('Kampfkraft (optional)', numInput(`${base}.power`, h.power))}
-      </div>
-      <div class="field"><label>Sterne</label>
-        <div class="star-pick" data-star-path="${base}.stars">
-          ${Array.from({ length: GAME.hero.maxStars }, (_, i) => `<button type="button" class="${i < num(h.stars) ? 'on' : ''}" data-action="star" data-val="${i + 1}">★</button>`).join('')}
-          <button type="button" class="btn small" data-action="star" data-val="0" style="font-size:12px;margin-left:6px">0</button>
+    return `
+      <button class="sheet-close" data-action="close" aria-label="Schließen">✕</button>
+      <div class="hero-head">
+        <div class="hero-portrait rar-${esc(rar)}">${bust(c.name.charAt(0))}</div>
+        <div class="hero-meta">
+          <div class="ics"><span class="rar-logo ${esc(rar)}">${esc(rar)}</span>${typeIcon(c.type, hasEw)}${roleIcon(c.role)}</div>
+          <div class="sub">${esc(GAME.roles[c.role])}</div>
+          <div class="nm">${esc(c.name)}</div>
+          <div class="pw ol-gold">${crest}${h.power ? fmt(h.power) : '–'}</div>
+          <div style="margin-top:4px">${starsHtml(num(h.stars), num(h.starStep))}</div>
         </div>
       </div>
-      ${field(`Zwischenstufe (0–${GAME.hero.starSteps})`, numInput(`${base}.starStep`, h.starStep, { max: GAME.hero.starSteps }))}
-
-      <h4>Skills</h4>
-      <div class="field-row">
-        ${GAME.hero.skillLabels.map((l, i) => field(l, numInput(`${base}.skills.${i}`, h.skills[i], { min: 1, max: GAME.hero.maxSkill }))).join('')}
-      </div>
-
-      <h4>Exklusivwaffe${c.awaken ? ' & Erwachen' : ''}</h4>
-      <div class="field-row">
-        ${field(c.ew ? 'Exklusivwaffe Lv.' : 'Exklusivwaffe Lv. (falls vorhanden)', numInput(`${base}.ew`, h.ew, { max: GAME.hero.maxEw }))}
-        ${c.awaken ? field('Erwachen-Sterne', numInput(`${base}.awaken`, h.awaken, { max: GAME.hero.maxAwaken })) : ''}
-      </div>
-      ${c.awaken ? `<p class="note">Erwachen braucht 5 Sterne + Exklusivwaffe Lv. ${GAME.hero.ewAwakenGate}.</p>` : ''}
-
-      <h4>Ausrüstung</h4>
-      <div class="gear-grid">${gearHtml}</div>
-
-      <h4>Notiz</h4>
-      <textarea rows="2" data-bind="${base}.note" data-type="str" placeholder="z. B. Splitter-Plan, Event-Termin …">${esc(h.note)}</textarea>
-
-      <div class="btn-row" style="margin-top:14px">
-        <button class="btn primary" data-action="close">Fertig</button>
-        ${c.custom ? `<button class="btn danger" data-action="delhero" data-id="${esc(id)}">Eigenen Helden löschen</button>` : ''}
-      </div>
-    `, () => render('heroes'));
+      ${body}
+      ${c.custom ? `<div class="btn-row" style="margin-top:12px"><button class="btn danger small" data-action="delhero" data-id="${esc(id)}">Eigenen Helden löschen</button></div>` : ''}
+      <nav class="sheet-tabs">
+        <button class="back-btn" data-action="close" aria-label="Zurück"><svg viewBox="0 0 30 24"><path d="M13 3 3 12l10 9v-5h14V8H13z" fill="#fff" stroke="#10142a" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+        ${tabs.map(([k, l]) => `<button class="${heroTab === k ? 'active' : ''}" data-action="htab" data-val="${k}">${l}</button>`).join('')}
+      </nav>`;
   }
 
-  // ---------- Squads
+  // ---------- Truppen
   function renderSquads() {
     const cm = catMap();
     const owned = catalog().filter(c => state.heroes[c.id]?.owned);
     const opts = [{ value: '', label: '— leer —' }].concat(
       Object.keys(GAME.types).flatMap(t => owned.filter(c => c.type === t).map(c => ({ value: c.id, label: `${GAME.types[t].short} · ${c.name}` }))));
-
     return `
-      <div class="section-head">
-        <div><h2>Squads</h2><p>Squad 1 ist dein Hauptsquad – darauf basieren die Empfehlungen.</p></div>
-      </div>
-      ${owned.length ? '' : '<div class="card empty"><div class="big">✦</div>Markiere zuerst im Tab „Helden“, welche Helden du besitzt.</div>'}
+      <div class="section-head"><h2>Truppen</h2><p>Truppe 1 ist deine Haupttruppe – darauf basieren die Empfehlungen.</p></div>
+      ${owned.length ? '' : '<div class="card empty">Markiere zuerst in der Helden-Liste, welche Helden du besitzt.</div>'}
       ${state.squads.map((sq, i) => {
         const ids = sq.heroes.filter(Boolean);
         const f = LWRecommend.formationInfo(ids, cm);
         const counts = Object.keys(f.count).filter(t => f.count[t]).map(t => `${f.count[t]}× ${GAME.types[t].label}`).join(', ');
         const gorillaHere = state.gorilla.unlocked && String(state.gorilla.squad) === String(i + 1);
-        return `
-        <div class="card">
-          <h3>${esc(sq.name || 'Squad ' + (i + 1))} ${gorillaHere ? '<span class="badge tier-S">🦍 Gorilla</span>' : ''}</h3>
-          <div class="field-row">
+        return `<div class="card">
+          <h3>${esc(sq.name || 'Truppe ' + (i + 1))}${gorillaHere ? ' · Gorilla' : ''}</h3>
+          <div class="grid-hero" style="grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px">${sq.heroes.map(id => id && cm[id] ? heroCard(cm[id]) : '<div class="hero-card" style="--c1:#3a4467;--c2:#2c3556;cursor:default"></div>').join('')}</div>
+          <div class="squad-slots">${sq.heroes.map((id, j) => select(`squads.${i}.heroes.${j}`, id || '', opts, { rerender: 'squads' })).join('')}</div>
+          <div class="field-row" style="margin-top:10px">
             ${field('Name', textInput(`squads.${i}.name`, sq.name))}
             ${field('Kampfkraft', numInput(`squads.${i}.power`, sq.power))}
           </div>
-          <div class="field"><label>Helden (5 Plätze)</label>
-            <div class="squad-slots">
-              ${sq.heroes.map((id, j) => select(`squads.${i}.heroes.${j}`, id || '', opts, { rerender: 'squads' })).join('')}
-            </div>
-          </div>
-          <div class="formation">
-            Formation: <span class="${f.bonus >= 20 ? 'ok' : 'warn'}">${esc(f.label)}</span>${counts ? ` <span class="muted">· ${esc(counts)}</span>` : ''}
-          </div>
+          <div class="formation">Formation: <span class="${f.bonus >= 20 ? 'ok' : 'warn'}">${esc(f.label)}</span>${counts ? ` · ${esc(counts)}` : ''}</div>
         </div>`;
       }).join('')}
-      <p class="note">Formationsbonus: 5 gleiche Typen +20 %, 4 gleiche +15 %, 3+2 +10 %, 3 gleiche +5 %.</p>
-    `;
+      <p class="note">Formationsbonus: 5 gleiche Typen +20 %, 4 gleiche +15 %, 3+2 +10 %, 3 gleiche +5 %.</p>`;
   }
 
-  // ---------- Drone
+  // ---------- Drohne
   function renderDrone() {
     const d = state.drone;
     const chipOpts = GAME.drone.chipRarities.map((r, i) => ({ value: i, label: r }));
     const boost = num(d.boost);
     return `
-      <div class="section-head">
-        <div><h2>Taktische Drohne</h2><p>Wirkt auf alle Squads – Komponenten möglichst gleichmäßig halten.</p></div>
-      </div>
+      <div class="section-head"><h2>Taktische Drohne</h2><p>Wirkt auf alle Truppen – Komponenten möglichst gleichmäßig halten.</p></div>
       <div class="card">
         <h3>Basis</h3>
         <div class="field-row">
           ${field('Drohnen-Level', numInput('drone.level', d.level, { min: 1 }))}
-          ${field('Kampffortschritt (Combat Boost)', numInput('drone.boost', d.boost))}
-          ${field('Drohnen-Kampfkraft', numInput('drone.power', d.power))}
+          ${field('Kampffortschritt', numInput('drone.boost', d.boost, { rerender: 'drone' }))}
+          ${field('Kampfkraft', numInput('drone.power', d.power))}
         </div>
-        <div class="kv small">
-          ${GAME.drone.boostUnlocks.map(u => `<span class="k">${esc(u.label)} ab ${u.at}</span><span class="v" style="color:${boost >= u.at ? 'var(--green)' : 'var(--muted)'}">${boost >= u.at ? '✓ frei' : 'noch ' + (u.at - boost)}</span>`).join('')}
-        </div>
+        <div class="rows">${GAME.drone.boostUnlocks.map(u => `<div class="row"><span>${esc(u.label)} ab ${u.at}</span><span class="v" style="color:${boost >= u.at ? 'var(--green-txt)' : '#fff'}">${boost >= u.at ? 'frei' : 'noch ' + (u.at - boost)}</span></div>`).join('')}</div>
       </div>
       <div class="card">
         <h3>Komponenten</h3>
-        <div class="field-row">
-          ${GAME.drone.components.map(c => field(c.label, numInput(`drone.components.${c.id}`, d.components[c.id]))).join('')}
-        </div>
+        <div class="field-row">${GAME.drone.components.map(c => field(c.label, numInput(`drone.components.${c.id}`, d.components[c.id]))).join('')}</div>
       </div>
       ${Object.keys(GAME.types).map(t => `
         <div class="card">
-          <h3>Skill-Chips ${typeBadge(t)}</h3>
+          <h3>Skill-Chips ${esc(GAME.types[t].label)}</h3>
           <div class="gear-grid">
             ${GAME.drone.chipSlots.map(s => {
               const v = (d.chips[t] || {})[s.id] || {};
-              return `<div class="gear-box">
-                <div class="gt"><span>${esc(s.label)}</span></div>
-                ${field('Chip', select(`drone.chips.${t}.${s.id}.r`, v.r || 0, chipOpts, { type: 'num' }))}
-                ${field('Level', numInput(`drone.chips.${t}.${s.id}.l`, v.l))}
+              return `<div class="gear-tile g${num(v.r)}">
+                <div class="gn">${esc(s.label)}</div>
+                ${select(`drone.chips.${t}.${s.id}.r`, v.r || 0, chipOpts, { type: 'num', rerender: 'drone' })}
+                ${numInput(`drone.chips.${t}.${s.id}.l`, v.l, { placeholder: 'Level' })}
               </div>`;
             }).join('')}
           </div>
-        </div>`).join('')}
-    `;
+        </div>`).join('')}`;
   }
 
   // ---------- Gorilla
   function renderGorilla() {
     const g = state.gorilla;
     const bondOpts = GAME.gorilla.bondRanks.map((r, i) => ({ value: i, label: r }));
-    const sqOpts = [{ value: '', label: 'kein Einsatz' }].concat(state.squads.map((s, i) => ({ value: String(i + 1), label: s.name || `Squad ${i + 1}` })));
+    const sqOpts = [{ value: '', label: 'kein Einsatz' }].concat(state.squads.map((s, i) => ({ value: String(i + 1), label: s.name || `Truppe ${i + 1}` })));
     const pc = GAME.gorilla.promotionCost;
     const R = state.resources;
     const deployable = num(g.bond) >= GAME.gorilla.deployRank;
     return `
-      <div class="section-head">
-        <div><h2>Overlord-Gorilla</h2><p>Einsatzbereit ab „${esc(GAME.gorilla.bondRanks[GAME.gorilla.deployRank])}“.</p></div>
-      </div>
-      <div class="card">
-        <label class="check"><input type="checkbox" data-bind="gorilla.unlocked" data-type="bool" data-rerender="gorilla" ${g.unlocked ? 'checked' : ''}> Gorilla freigeschaltet</label>
-      </div>
+      <div class="section-head"><h2>Overlord-Gorilla</h2><p>Einsatzbereit ab „${esc(GAME.gorilla.bondRanks[GAME.gorilla.deployRank])}“.</p></div>
+      <div class="card"><label class="check" style="justify-content:center"><input type="checkbox" data-bind="gorilla.unlocked" data-type="bool" data-rerender="gorilla" ${g.unlocked ? 'checked' : ''}> Gorilla freigeschaltet</label></div>
       <div class="${g.unlocked ? '' : 'hidden'}">
         <div class="card">
-          <h3>Bindung & Einsatz ${deployable ? '<span class="badge ok">einsatzbereit</span>' : '<span class="badge">noch nicht einsatzbereit</span>'}</h3>
+          <h3>Bindung & Einsatz</h3>
+          <p class="center" style="margin:-4px 0 10px">${deployable ? '<span class="badge ok">einsatzbereit</span>' : '<span class="badge">noch nicht einsatzbereit</span>'}</p>
           <div class="field-row">
             ${field('Bindungsrang', select('gorilla.bond', g.bond, bondOpts, { type: 'num', rerender: 'gorilla' }))}
-            ${field('Beförderungsstufe', numInput('gorilla.promotion', g.promotion))}
+            ${field('Beförderung', numInput('gorilla.promotion', g.promotion))}
             ${field('Einsatz in', select('gorilla.squad', g.squad, sqOpts))}
-            ${field('Gorilla-Kampfkraft', numInput('gorilla.power', g.power))}
+            ${field('Kampfkraft', numInput('gorilla.power', g.power))}
           </div>
         </div>
         <div class="card">
           <h3>Spezialtraining</h3>
           <div class="card-sub">Für den Einsatz: jeder Zweig Lv. ${GAME.gorilla.deployTraining}.</div>
-          <div class="field-row">
-            ${GAME.gorilla.trainingTracks.map(t => field(t.label, numInput(`gorilla.training.${t.id}`, g.training[t.id]))).join('')}
-          </div>
-          ${GAME.gorilla.trainingTracks.map(t => progressRow(t.label, num(g.training[t.id]) / GAME.gorilla.deployTraining)).join('')}
+          <div class="field-row">${GAME.gorilla.trainingTracks.map(t => field(t.label, numInput(`gorilla.training.${t.id}`, g.training[t.id], { rerender: 'gorilla' }))).join('')}</div>
+          ${GAME.gorilla.trainingTracks.map(t => progressRow(t.label.split(' ')[0], num(g.training[t.id]) / GAME.gorilla.deployTraining)).join('')}
         </div>
         <div class="card">
-          <h3>Skills</h3>
-          <div class="field-row">
-            ${Array.from({ length: GAME.gorilla.skillCount }, (_, i) => field(`Skill ${i + 1}`, numInput(`gorilla.skills.${i}`, (g.skills || [])[i]))).join('')}
-          </div>
+          <h3>Fähigkeiten</h3>
+          <div class="field-row">${Array.from({ length: GAME.gorilla.skillCount }, (_, i) => field(`Fähigkeit ${i + 1}`, numInput(`gorilla.skills.${i}`, (g.skills || [])[i]))).join('')}</div>
         </div>
         <div class="card">
           <h3>Material für die Beförderung</h3>
-          <div class="kv">
-            <span class="k">Trainingszertifikate</span><span class="v">${fmt(R.certificates)} / ${fmt(pc.certificates)}</span>
-            <span class="k">Trainingsbücher</span><span class="v">${fmt(R.guidebooks)} / ${fmt(pc.guidebooks)}</span>
-            <span class="k">Bindungsabzeichen</span><span class="v">${fmt(R.bondBadges)} / ${fmt(pc.bondBadges)}</span>
+          <div class="rows">
+            <div class="row"><span>Trainingszertifikate</span><span class="v">${fmt(R.certificates)}/${fmt(pc.certificates)}</span></div>
+            <div class="row"><span>Trainingsbücher</span><span class="v">${fmt(R.guidebooks)}/${fmt(pc.guidebooks)}</span></div>
+            <div class="row"><span>Bindungsabzeichen</span><span class="v">${fmt(R.bondBadges)}/${fmt(pc.bondBadges)}</span></div>
           </div>
           <p class="note">Vorräte trägst du unter „Mehr → Ressourcen“ ein.</p>
         </div>
-      </div>
-    `;
+      </div>`;
   }
 
-  // ---------- More
+  // ---------- Mehr
   function renderMore() {
     const R = state.resources;
     const hist = state.history.slice().sort((a, b) => a.date.localeCompare(b.date));
     return `
-      <div class="section-head"><div><h2>Mehr</h2><p>Ressourcen, eigene Ziele, Verlauf und Datensicherung.</p></div></div>
-
+      <div class="section-head"><h2>Mehr</h2><p>Ressourcen, eigene Ziele, Verlauf und Datensicherung.</p></div>
       <div class="card">
-        <h3>📦 Ressourcen-Vorrat</h3>
-        <div class="card-sub">Optional – macht die Empfehlungen genauer (z. B. „Blaupausen reichen, jetzt befördern“).</div>
-        <div class="field-row">
-          ${GAME.resources.map(r => field(r.label, numInput(`resources.${r.id}`, R[r.id]))).join('')}
-        </div>
+        <h3>Ressourcen-Vorrat</h3>
+        <div class="card-sub">Optional – macht die Empfehlungen genauer.</div>
+        <div class="field-row">${GAME.resources.map(r => field(r.label, numInput(`resources.${r.id}`, R[r.id]))).join('')}</div>
       </div>
-
       <div class="card">
-        <h3>🎯 Eigene Bereiche & Ziele</h3>
-        <div class="card-sub">Für alles, was oben fehlt: Forschung, Dekorationen, Gebäude, Taktikkarten …</div>
+        <h3>Eigene Bereiche & Ziele</h3>
+        <div class="card-sub">Forschung, Dekorationen, Gebäude, Taktikkarten …</div>
         ${state.custom.map((c, i) => `
-          <div class="gear-box" style="margin-bottom:8px">
+          <div class="card" style="background:#26335a">
             <div class="field-row">
-              ${field('Bereich', textInput(`custom.${i}.name`, c.name, 'z. B. Forschung: Spezialtraining'))}
+              ${field('Bereich', textInput(`custom.${i}.name`, c.name, 'z. B. Forschung'))}
               ${field('Aktuell', numInput(`custom.${i}.value`, c.value))}
               ${field('Ziel', numInput(`custom.${i}.target`, c.target))}
             </div>
             ${field('Notiz / nächster Schritt', textInput(`custom.${i}.note`, c.note))}
-            <div class="btn-row">
+            <div class="btn-row" style="justify-content:space-between">
               <label class="check small"><input type="checkbox" data-bind="custom.${i}.priority" data-type="bool" ${c.priority ? 'checked' : ''}> Priorität</label>
               <button class="btn small danger" data-action="delcustom" data-i="${i}">Entfernen</button>
             </div>
           </div>`).join('')}
-        <button class="btn green" data-action="addcustom">+ Bereich hinzufügen</button>
+        <div class="btn-row"><button class="btn green" data-action="addcustom">+ Bereich</button></div>
       </div>
-
       <div class="card chart">
-        <h3>📸 Verlauf</h3>
-        ${hist.length >= 2 ? historyChart(hist) : '<p class="muted small">Speichere auf der Fokus-Seite regelmäßig deinen Stand – ab zwei Einträgen siehst du hier die Kurve.</p>'}
-        ${hist.length ? `<div class="kv" style="margin-top:10px">${hist.slice().reverse().slice(0, 12).map(h =>
-          `<span class="k">${new Date(h.date).toLocaleDateString('de-DE')}</span><span class="v">${h.power ? fmtShort(h.power) : '–'} · S1 ${h.squads?.[0] ? fmtShort(h.squads[0]) : '–'}</span>`).join('')}</div>
-          <div class="btn-row" style="margin-top:10px"><button class="btn small danger" data-action="clearhist">Verlauf leeren</button></div>` : ''}
+        <h3>Verlauf</h3>
+        ${hist.length >= 2 ? historyChart(hist) : '<p class="center small">Speichere auf der Fokus-Seite regelmäßig deinen Stand – ab zwei Einträgen siehst du die Kurve.</p>'}
+        ${hist.length ? `<div class="rows" style="margin-top:10px">${hist.slice().reverse().slice(0, 12).map(h =>
+          `<div class="row"><span>${new Date(h.date).toLocaleDateString('de-DE')}</span><span class="v">${h.power ? fmtShort(h.power) : '–'}</span></div>`).join('')}</div>
+          <div class="btn-row"><button class="btn small danger" data-action="clearhist">Verlauf leeren</button></div>` : ''}
       </div>
-
       <div class="card">
-        <h3>➕ Eigener Held</h3>
+        <h3>Eigener Held</h3>
         <div class="card-sub">Neuer Held im Spiel, der noch nicht im Katalog steht?</div>
         <div class="field-row">
           <div class="field"><label>Name</label><input type="text" id="nhName" placeholder="Name"></div>
@@ -615,25 +605,21 @@
           <div class="field"><label>Meta-Stufe</label><select id="nhTier">${Object.keys(GAME.tierScore).map(t => `<option ${t === 'A' ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
         </div>
         <label class="check small" style="margin-bottom:10px"><input type="checkbox" id="nhAwaken"> Hat Erwachen</label>
-        <button class="btn green" data-action="addhero">Held anlegen</button>
+        <div class="btn-row"><button class="btn green" data-action="addhero">Held anlegen</button></div>
       </div>
-
       <div class="card">
-        <h3>💾 Daten</h3>
+        <h3>Daten</h3>
         <div class="card-sub">Alles liegt nur in diesem Browser. Für Handy ↔ PC: exportieren und auf dem anderen Gerät importieren.</div>
         <div class="btn-row">
-          <button class="btn primary" data-action="export">Export (JSON)</button>
-          <button class="btn" data-action="import">Import (JSON)</button>
-          <button class="btn" data-action="demo">Demo-Daten laden</button>
-          <button class="btn danger" data-action="reset">Alles löschen</button>
+          <button class="btn green" data-action="export">Export</button>
+          <button class="btn" data-action="import">Import</button>
+          <button class="btn grey" data-action="demo">Demo</button>
+          <button class="btn danger" data-action="reset">Löschen</button>
         </div>
-        <p class="muted small" style="margin-top:10px">Letzte Änderung: ${state.updatedAt ? new Date(state.updatedAt).toLocaleString('de-DE') : '–'}</p>
+        <p class="center small" style="margin-top:12px">Letzte Änderung: ${state.updatedAt ? new Date(state.updatedAt).toLocaleString('de-DE') : '–'}</p>
       </div>
-
-      <p class="note">Inoffizielles Fan-Tool, nicht mit dem Spielentwickler verbunden. Heldenkatalog: <span class="mono">data/heroes.json</span>, Regeln & Gewichte: <span class="mono">data/game.json</span>.</p>
-    `;
+      <p class="note">Inoffizielles Fan-Tool, nicht mit dem Spielentwickler verbunden. Heldenkatalog: data/heroes.json, Regeln & Gewichte: data/game.json.</p>`;
   }
-
   function historyChart(hist) {
     const W = 600, Hh = 180, pad = 30;
     const pts = hist.map(h => ({ t: new Date(h.date).getTime(), v: num(h.power) || num((h.squads || [])[0]) }));
@@ -644,11 +630,10 @@
     const y = v => Hh - pad + 6 - (v - vmin) / vr * (Hh - pad * 1.6);
     const line = pts.map(p => `${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ');
     return `<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" role="img" aria-label="Kampfkraft-Verlauf">
-      <defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
       <line class="axis" x1="${pad}" y1="${Hh - pad + 6}" x2="${W - pad}" y2="${Hh - pad + 6}"/>
-      <polyline points="${line}" fill="none" stroke="url(#lg)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-      ${pts.map(p => `<circle cx="${x(p.t).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="3.5" fill="#a78bfa"/>`).join('')}
-      <text x="${pad}" y="14">${fmtShort(vmax)}</text>
+      <polyline points="${line}" fill="none" stroke="#ffd23a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${pts.map(p => `<circle cx="${x(p.t).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="4.5" fill="#35c23a" stroke="#fff" stroke-width="1.5"/>`).join('')}
+      <text x="${pad}" y="16">${fmtShort(vmax)}</text>
       <text x="${pad}" y="${Hh - 4}">${new Date(tmin).toLocaleDateString('de-DE')}</text>
       <text x="${W - pad}" y="${Hh - 4}" text-anchor="end">${new Date(tmax).toLocaleDateString('de-DE')}</text>
     </svg>`;
@@ -671,15 +656,23 @@
   }
 
   // ---------------------------------------------------------------- actions
+  function goTo(go) {
+    if (!go) return;
+    if (go.hero) { openHero(go.hero, go.tab || 'attr'); return; }
+    showTab(go.view || 'overview');
+    if (go.focus) {
+      const el = $(`[data-bind="${go.focus}"]`);
+      if (el) { el.scrollIntoView({ block: 'center' }); setTimeout(() => el.focus(), 250); }
+    }
+  }
   function snapshot() {
     const today = new Date().toISOString().slice(0, 10);
     const entry = { date: new Date().toISOString(), power: num(state.profile.power), squads: state.squads.map(s => num(s.power)), heroes: Object.values(state.heroes).filter(h => h.owned).length };
     const idx = state.history.findIndex(h => h.date.slice(0, 10) === today);
     if (idx >= 0) state.history[idx] = entry; else state.history.push(entry);
     save(true);
-    toast(idx >= 0 ? 'Heutiger Stand aktualisiert' : 'Stand im Verlauf gespeichert');
+    toast(idx >= 0 ? 'Heutiger Stand aktualisiert' : 'Stand gespeichert');
   }
-
   function exportJson() {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -689,7 +682,6 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     toast('Export erstellt');
   }
-
   function importJson(file) {
     const r = new FileReader();
     r.onload = () => {
@@ -697,38 +689,34 @@
         const data = JSON.parse(r.result);
         if (!data || typeof data !== 'object' || !data.heroes) throw new Error('kein Tracker-Export');
         state = normalize(data);
-        save(true); render(); toast('Import erfolgreich');
+        save(true); showTab('overview'); toast('Import erfolgreich');
       } catch (e) { toast('Import fehlgeschlagen: ' + e.message); }
     };
     r.readAsText(file);
   }
-
-  function slug(s) {
-    return 'x-' + String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  }
+  const slug = s => 'x-' + String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
   // Demo mit frei erfundenen Werten
   function demoState() {
     const s = defaultState();
-    s.profile = { name: 'Commander Demo', server: '0815', alliance: 'DEMO', hq: 30, power: 78400000, troopTier: 10, mainType: 'tank' };
+    s.profile = { name: 'Commander Demo', server: '0815', alliance: 'DEMO', hq: 30, power: 78400000, troopTier: 10, season: 6, mainType: 'tank' };
     const H = (id, o) => { s.heroes[id] = Object.assign(defaultHero(), { owned: true }, o); };
-    const gear = (a, b, c, d) => {
-      const mk = x => ({ r: x[0], l: x[1], s: x[2] });
-      return { gun: mk(a), chip: mk(b), armor: mk(c), radar: mk(d) };
-    };
-    H('kimberly', { level: 140, stars: 5, starStep: 0, skills: [30, 28, 26, 25], ew: 17, gear: gear([3, 40, 2], [3, 40, 1], [3, 30, 0], [3, 40, 0]) });
-    H('murphy', { level: 140, stars: 4, starStep: 2, skills: [25, 22, 22, 20], ew: 10, gear: gear([3, 20, 0], [2, 20, 0], [3, 40, 2], [3, 40, 1]) });
-    H('marshall', { level: 135, stars: 4, starStep: 0, skills: [24, 20, 20, 18], ew: 5, gear: gear([3, 40, 0], [2, 30, 0], [3, 25, 0], [3, 30, 0]) });
+    const gear = (a, b, c, d) => { const mk = x => ({ r: x[0], l: x[1], s: x[2] }); return { gun: mk(a), chip: mk(b), armor: mk(c), radar: mk(d) }; };
+    H('kimberly', { level: 140, stars: 5, skills: [30, 28, 26, 25], ew: 17, ewOwned: true, power: 5120000, gear: gear([3, 40, 2], [3, 40, 1], [3, 30, 0], [3, 40, 0]) });
+    H('murphy', { level: 140, stars: 4, starStep: 2, skills: [25, 22, 22, 20], ew: 10, ewOwned: true, gear: gear([3, 20, 0], [2, 20, 0], [3, 40, 2], [3, 40, 1]) });
+    H('marshall', { level: 135, stars: 4, skills: [24, 20, 20, 18], ew: 5, ewOwned: true, gear: gear([3, 40, 0], [2, 30, 0], [3, 25, 0], [3, 30, 0]) });
     H('williams', { level: 120, stars: 3, starStep: 3, skills: [20, 18, 15, 15], gear: gear([2, 30, 0], [2, 20, 0], [3, 35, 0], [3, 20, 0]) });
-    H('stetmann', { level: 130, stars: 4, starStep: 1, skills: [22, 22, 20, 18], ew: 0, gear: gear([3, 40, 0], [3, 30, 0], [2, 20, 0], [2, 20, 0]) });
-    H('dva', { level: 110, stars: 3, starStep: 0, skills: [15, 15, 12, 10], gear: gear([3, 20, 0], [3, 10, 0], [2, 10, 0], [2, 10, 0]) });
+    H('stetmann', { level: 130, stars: 4, starStep: 1, skills: [22, 22, 20, 18], gear: gear([3, 40, 0], [3, 30, 0], [2, 20, 0], [2, 20, 0]) });
+    H('dva', { level: 110, stars: 3, skills: [15, 15, 12, 10], gear: gear([3, 20, 0], [3, 10, 0], [2, 10, 0], [2, 10, 0]) });
     H('carlie', { level: 100, stars: 2, starStep: 2, skills: [10, 10, 8, 8], gear: gear([2, 10, 0], [1, 10, 0], [3, 10, 0], [2, 10, 0]) });
-    H('tesla', { level: 95, stars: 2, starStep: 0, skills: [10, 8, 8, 6], gear: gear([2, 10, 0], [2, 10, 0], [1, 5, 0], [1, 5, 0]) });
+    H('tesla', { level: 95, stars: 2, skills: [10, 8, 8, 6], gear: gear([2, 10, 0], [2, 10, 0], [1, 5, 0], [1, 5, 0]) });
     H('swift', { level: 90, stars: 2, starStep: 1, skills: [9, 8, 7, 6] });
-    H('mason', { level: 100, stars: 3, rarity: 'UR', skills: [12, 12, 10, 10], gear: gear([3, 15, 0], [2, 10, 0], [2, 5, 0], [1, 5, 0]) });
-    s.squads[0] = { name: 'Main Panzer', power: 31200000, heroes: ['kimberly', 'murphy', 'marshall', 'williams', 'stetmann'] };
-    s.squads[1] = { name: 'Flieger', power: 17600000, heroes: ['dva', 'carlie', 'mason', null, null] };
-    s.squads[2] = { name: 'Raketen', power: 9800000, heroes: ['tesla', 'swift', null, null, null] };
+    H('mason', { level: 100, stars: 3, skills: [12, 12, 10, 10], gear: gear([3, 15, 0], [2, 10, 0], [2, 5, 0], [1, 5, 0]) });
+    H('monica', { level: 80, stars: 2, skills: [6, 6, 5, 5] });
+    H('gump', { level: 60, stars: 1, skills: [3, 3, 2, 2] });
+    s.squads[0] = { name: 'Truppe 1', power: 31200000, heroes: ['kimberly', 'murphy', 'marshall', 'williams', 'stetmann'] };
+    s.squads[1] = { name: 'Truppe 2', power: 17600000, heroes: ['dva', 'carlie', 'mason', null, null] };
+    s.squads[2] = { name: 'Truppe 3', power: 9800000, heroes: ['tesla', 'swift', null, null, null] };
     s.drone = { level: 86, boost: 132, power: 4200000,
       components: { radar: 7, turbo: 7, armor: 6, scope: 4, fuel: 7, missile: 6 },
       chips: { tank: { initial: { r: 3, l: 5 }, attack: { r: 2, l: 4 }, interference: { r: 2, l: 3 }, defense: { r: 0, l: 0 } }, air: {}, missile: {} } };
@@ -736,25 +724,13 @@
     s.resources = { urShards: 40, skillMedals: 18500, legBlueprints: 12, mythBlueprints: 2, ore: 64000, ewMaterial: 30, droneParts: 900, combatData: 52000, chipPremium: 120, guidebooks: 41000, certificates: 600, bondBadges: 9 };
     s.custom = [{ name: 'Forschung: Spezialtraining', value: 14, target: 20, note: 'Nach Kasernen-Upgrade fortsetzen', priority: false }];
     const now = Date.now();
-    s.history = [
-      { date: new Date(now - 42 * 864e5).toISOString(), power: 61200000, squads: [25400000] },
-      { date: new Date(now - 28 * 864e5).toISOString(), power: 67000000, squads: [27100000] },
-      { date: new Date(now - 14 * 864e5).toISOString(), power: 72900000, squads: [29300000] },
-      { date: new Date(now - 1 * 864e5).toISOString(), power: 78400000, squads: [31200000] }
-    ];
+    s.history = [42, 28, 14, 1].map((d, i) => ({ date: new Date(now - d * 864e5).toISOString(), power: [61200000, 67000000, 72900000, 78400000][i] }));
     return s;
   }
 
   // ---------------------------------------------------------------- events
   function onInput(e) {
     const t = e.target;
-    if (t.id === 'heroSearch') {
-      heroFilter.q = t.value;
-      const pos = t.selectionStart;
-      render('heroes');
-      const n = $('#heroSearch'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) { /* egal */ }
-      return;
-    }
     const path = t.dataset.bind;
     if (!path) return;
     let val;
@@ -763,41 +739,44 @@
       case 'bool': val = t.checked; break;
       default: val = t.value;
     }
-    if (path.startsWith('squads.') && path.includes('.heroes.') && val === '') val = null;
-    // Ein Held darf nur in einem Squad stehen
-    if (path.startsWith('squads.') && path.includes('.heroes.') && val) {
+    const isSlot = path.startsWith('squads.') && path.includes('.heroes.');
+    if (isSlot && val === '') val = null;
+    if (isSlot && val && e.type === 'change') {
       state.squads.forEach((sq, i) => sq.heroes.forEach((id, j) => {
         if (id === val && path !== `squads.${i}.heroes.${j}`) { sq.heroes[j] = null; toast(`${catMap()[val]?.name} aus ${sq.name} entfernt`); }
       }));
     }
     if (path.startsWith('heroes.')) ensureHero(path.split('.')[1]);
+    if (/^heroes\.[^.]+\.ew$/.test(path) && num(val) > 0) setPath(state, path.replace(/\.ew$/, '.ewOwned'), true);
     setPath(state, path, val);
     save();
     if (path.startsWith('profile.')) renderHeader();
-    if (e.type === 'change' && t.dataset.rerender) render(t.dataset.rerender);
+    if (e.type === 'change' && t.dataset.rerender) {
+      if (t.dataset.rerender === 'hero') refreshHeroSheet(); else render(t.dataset.rerender);
+    }
   }
-
   function onClick(e) {
     const b = e.target.closest('[data-action], [data-tab]');
     if (!b) return;
     if (b.dataset.tab) { showTab(b.dataset.tab); return; }
-    const a = b.dataset.action;
-    switch (a) {
+    switch (b.dataset.action) {
       case 'hfilter': heroFilter.type = b.dataset.val; render('heroes'); break;
       case 'howned': heroFilter.owned = !heroFilter.owned; render('heroes'); break;
-      case 'hero': openHero(b.dataset.id); break;
+      case 'hero': if (!b.closest('#sheet')) openHero(b.dataset.id); break;
+      case 'htab': heroTab = b.dataset.val; refreshHeroSheet(); $('#sheet').scrollTop = 0; break;
       case 'close': closeSheet(); break;
+      case 'go': goTo((lastRecs[Number(b.dataset.i)] || {}).go); break;
       case 'star': {
-        const wrap = b.closest('[data-star-path]');
-        const path = wrap.dataset.starPath;
+        const path = b.closest('[data-star-path]').dataset.starPath;
         const v = Number(b.dataset.val);
         setPath(state, path, v);
         if (v > 0) setPath(state, path.replace(/\.stars$/, '.owned'), true);
-        $$('button[data-val]', wrap).forEach(x => { const n = Number(x.dataset.val); if (n > 0) x.classList.toggle('on', n <= v); });
-        const own = $(`#sheet input[data-bind="${path.replace(/\.stars$/, '.owned')}"]`); if (own) own.checked = getPath(state, path.replace(/\.stars$/, '.owned'));
-        save();
+        save(); refreshHeroSheet();
         break;
       }
+      case 'skillsmax':
+        if (openHeroId) { ensureHero(openHeroId).skills = Array(GAME.hero.skillCount).fill(GAME.hero.maxSkill); save(); refreshHeroSheet(); }
+        break;
       case 'snapshot': snapshot(); break;
       case 'export': exportJson(); break;
       case 'import': $('#importFile').click(); break;
@@ -843,7 +822,7 @@
       ]);
       GAME = g; BASE_HEROES = h.heroes;
     } catch (e) {
-      $('#app').innerHTML = `<div class="card empty"><div class="big">⚠</div>Spieldaten konnten nicht geladen werden.<br><span class="small">Die App muss über einen Webserver laufen (z. B. GitHub Pages), nicht als lokale Datei.</span></div>`;
+      $('#app').innerHTML = '<div class="card empty">Spieldaten konnten nicht geladen werden.<br><span class="small">Die App muss über einen Webserver laufen (z. B. GitHub Pages), nicht als lokale Datei.</span></div>';
       return;
     }
     load();
@@ -853,7 +832,6 @@
     $('#sheetBackdrop').addEventListener('click', closeSheet);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
     $('#importFile').addEventListener('change', e => { if (e.target.files[0]) importJson(e.target.files[0]); e.target.value = ''; });
-    const flush = () => { if (save.flush) save.flush(); };
     window.addEventListener('pagehide', flush);
     window.addEventListener('beforeunload', flush);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });

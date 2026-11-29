@@ -3,30 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#152d5a">
+  <meta name="theme-color" content="#2f3655">
   <meta name="description" content="Persönlicher Account-Tracker für Last War: Survival – Helden, Ausrüstung, Drohne, Overlord-Gorilla und Fokus-Empfehlungen.">
   <title>Last War Account-Tracker</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Lilita+One&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="bg-glow" aria-hidden="true"></div>
-
   <header class="topbar">
-    <div class="brand">
-      <div class="avatar outline" id="avatar">LW</div>
-      <div style="min-width:0">
-        <div class="brand-title outline" id="brandTitle">Commander</div>
-        <div class="brand-sub" id="brandSub">Last War: Survival · Account-Tracker</div>
+    <div class="titlebar">
+      <div class="brand">
+        <div class="avatar" id="avatar">LW</div>
+        <div style="min-width:0">
+          <div class="brand-title" id="brandTitle">Commander</div>
+          <div class="brand-sub" id="brandSub">Last War: Survival · Account-Tracker</div>
+        </div>
+      </div>
+      <div class="power ol-gold" title="Gesamt-Kampfkraft">
+        <svg class="crest" viewBox="0 0 26 22" aria-hidden="true"><path d="M2 3l5 2 6-4 6 4 5-2-2 10c-1 5-5 8-9 9-4-1-8-4-9-9z" fill="#ffb21f" stroke="#7a3e00" stroke-width="1.6"/><path d="M7 7l12 9M19 7L7 16" stroke="#c2410c" stroke-width="2.6" stroke-linecap="round"/><path d="M7 7l12 9M19 7L7 16" stroke="#ffe680" stroke-width="1.1" stroke-linecap="round"/></svg>
+        <span id="powerTop">–</span>
       </div>
     </div>
-    <div class="topbar-right">
-      <span class="power-pill outline" title="Gesamt-Kampfkraft"><span class="ic">⚡</span><span id="powerTop">–</span></span>
-    </div>
+    <div class="ticker"><div class="ticker-inner" id="ticker">Willkommen, Commander!</div></div>
   </header>
 
   <main id="app">
@@ -39,10 +41,10 @@
   </main>
 
   <nav class="tabbar" id="tabbar">
-    <button data-tab="overview"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke-linecap="round"/></svg></span><span>Fokus</span></button>
-    <button data-tab="heroes"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.5"/><path d="M3.5 21c.6-4.6 4-7.5 8.5-7.5s7.9 2.9 8.5 7.5z"/></svg></span><span>Helden</span></button>
-    <button data-tab="squads"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3.5v6c0 5-3.4 9-8 10.5C7.4 20.5 4 16.5 4 11.5v-6z"/></svg></span><span>Squads</span></button>
-    <button data-tab="drone"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor"/><path d="M9.5 9.5 6 6M14.5 9.5 18 6M9.5 14.5 6 18M14.5 14.5 18 18"/><path d="M2.5 6h7M14.5 6h7M2.5 18h7M14.5 18h7"/></svg></span><span>Drohne</span></button>
+    <button data-tab="overview"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke-linecap="round"/></svg></span><span>Fokus</span></button>
+    <button data-tab="heroes"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.6"/><path d="M3.5 21c.6-4.6 4-7.5 8.5-7.5s7.9 2.9 8.5 7.5z"/></svg></span><span>Helden</span></button>
+    <button data-tab="squads"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3.5v6c0 5-3.4 9-8 10.5C7.4 20.5 4 16.5 4 11.5v-6z"/></svg></span><span>Truppen</span></button>
+    <button data-tab="drone"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor"/><path d="M9.5 9.5 6 6M14.5 9.5 18 6M9.5 14.5 6 18M14.5 14.5 18 18M2.5 6h7M14.5 6h7M2.5 18h7M14.5 18h7"/></svg></span><span>Drohne</span></button>
     <button data-tab="gorilla"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="15.5" rx="5.5" ry="4.5"/><circle cx="5.5" cy="9.5" r="2.4"/><circle cx="9.5" cy="5.5" r="2.4"/><circle cx="14.5" cy="5.5" r="2.4"/><circle cx="18.5" cy="9.5" r="2.4"/></svg></span><span>Gorilla</span></button>
     <button data-tab="more"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4.5" width="18" height="3" rx="1.5"/><rect x="3" y="10.5" width="18" height="3" rx="1.5"/><rect x="3" y="16.5" width="18" height="3" rx="1.5"/></svg></span><span>Mehr</span></button>
   </nav>

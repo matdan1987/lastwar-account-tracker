@@ -1,38 +1,315 @@
 {
   "_info": "Heldenkatalog. type: tank | air | missile, role: attack | defense | support, tier: SS/S/A/B/C (Community-Meta Saison 6). ew = Exklusivwaffe vorhanden, awaken = Erwachen verfügbar. Frei editierbar – neue Helden einfach anhängen.",
   "heroes": [
-    { "id": "kimberly",  "name": "Kimberly",  "type": "tank",    "role": "attack",  "rarity": "UR",  "tier": "SS", "ew": true,  "awaken": true  },
-    { "id": "marshall",  "name": "Marshall",  "type": "tank",    "role": "support", "rarity": "UR",  "tier": "SS", "ew": true,  "awaken": false },
-    { "id": "murphy",    "name": "Murphy",    "type": "tank",    "role": "defense", "rarity": "UR",  "tier": "S",  "ew": true,  "awaken": false },
-    { "id": "williams",  "name": "Williams",  "type": "tank",    "role": "defense", "rarity": "UR",  "tier": "S",  "ew": true,  "awaken": false },
-    { "id": "mason",     "name": "Mason",     "type": "tank",    "role": "attack",  "rarity": "SSR", "tier": "S",  "ew": false, "awaken": false },
-    { "id": "stetmann",  "name": "Stetmann",  "type": "tank",    "role": "attack",  "rarity": "UR",  "tier": "A",  "ew": true,  "awaken": false },
-    { "id": "violet",    "name": "Violet",    "type": "tank",    "role": "defense", "rarity": "SSR", "tier": "A",  "ew": false, "awaken": false },
-    { "id": "monica",    "name": "Monica",    "type": "tank",    "role": "support", "rarity": "SSR", "tier": "B",  "ew": false, "awaken": false },
-    { "id": "scarlett",  "name": "Scarlett",  "type": "tank",    "role": "defense", "rarity": "SSR", "tier": "B",  "ew": false, "awaken": false },
-    { "id": "richard",   "name": "Richard",   "type": "tank",    "role": "attack",  "rarity": "SSR", "tier": "B",  "ew": false, "awaken": false },
-    { "id": "farhad",    "name": "Farhad",    "type": "tank",    "role": "attack",  "rarity": "SR",  "tier": "C",  "ew": false, "awaken": false },
-    { "id": "gump",      "name": "Gump",      "type": "tank",    "role": "defense", "rarity": "SR",  "tier": "C",  "ew": false, "awaken": false },
-    { "id": "loki",      "name": "Loki",      "type": "tank",    "role": "defense", "rarity": "SR",  "tier": "C",  "ew": false, "awaken": false },
-
-    { "id": "dva",       "name": "DVA",       "type": "air",     "role": "attack",  "rarity": "UR",  "tier": "SS", "ew": true,  "awaken": true  },
-    { "id": "morrison",  "name": "Morrison",  "type": "air",     "role": "attack",  "rarity": "UR",  "tier": "SS", "ew": true,  "awaken": false },
-    { "id": "carlie",    "name": "Carlie",    "type": "air",     "role": "defense", "rarity": "UR",  "tier": "S",  "ew": true,  "awaken": false },
-    { "id": "lucius",    "name": "Lucius",    "type": "air",     "role": "defense", "rarity": "UR",  "tier": "S",  "ew": true,  "awaken": false },
-    { "id": "schuyler",  "name": "Schuyler",  "type": "air",     "role": "attack",  "rarity": "UR",  "tier": "S",  "ew": true,  "awaken": false },
-    { "id": "sarah",     "name": "Sarah",     "type": "air",     "role": "support", "rarity": "SSR", "tier": "A",  "ew": false, "awaken": false },
-    { "id": "cage",      "name": "Cage",      "type": "air",     "role": "defense", "rarity": "SSR", "tier": "B",  "ew": false, "awaken": false },
-    { "id": "maxwell",   "name": "Maxwell",   "type": "air",     "role": "attack",  "rarity": "SSR", "tier": "C",  "ew": false, "awaken": false },
-    { "id": "ambolt",    "name": "Ambolt",    "type": "air",     "role": "attack",  "rarity": "SR",  "tier": "C",  "ew": false, "awaken": false },
-
-    { "id": "tesla",     "name": "Tesla",     "type": "missile", "role": "attack",  "rarity": "UR",  "tier": "SS", "ew": true,  "awaken": true  },
-    { "id": "fiona",     "name": "Fiona",     "type": "missile", "role": "attack",  "rarity": "UR",  "tier": "SS", "ew": true,  "awaken": false },
-    { "id": "swift",     "name": "Swift",     "type": "missile", "role": "attack",  "rarity": "UR",  "tier": "S",  "ew": true,  "awaken": false },
-    { "id": "adam",      "name": "Adam",      "type": "missile", "role": "defense", "rarity": "UR",  "tier": "S",  "ew": true,  "awaken": false },
-    { "id": "mcgregor",  "name": "McGregor",  "type": "missile", "role": "defense", "rarity": "UR",  "tier": "A",  "ew": true,  "awaken": false },
-    { "id": "elsa",      "name": "Elsa",      "type": "missile", "role": "defense", "rarity": "SSR", "tier": "B",  "ew": false, "awaken": false },
-    { "id": "venom",     "name": "Venom",     "type": "missile", "role": "attack",  "rarity": "SSR", "tier": "C",  "ew": false, "awaken": false },
-    { "id": "blaz",      "name": "Blaz",      "type": "missile", "role": "attack",  "rarity": "SSR", "tier": "C",  "ew": false, "awaken": false },
-    { "id": "kane",      "name": "Kane",      "type": "missile", "role": "attack",  "rarity": "SR",  "tier": "C",  "ew": false, "awaken": false }
+    {
+      "id": "kimberly",
+      "name": "Kimberly",
+      "type": "tank",
+      "role": "attack",
+      "rarity": "UR",
+      "tier": "SS",
+      "ew": true,
+      "awaken": true
+    },
+    {
+      "id": "marshall",
+      "name": "Marshall",
+      "type": "tank",
+      "role": "support",
+      "rarity": "UR",
+      "tier": "SS",
+      "ew": true,
+      "awaken": false
+    },
+    {
+      "id": "murphy",
+      "name": "Murphy",
+      "type": "tank",
+      "role": "defense",
+      "rarity": "UR",
+      "tier": "S",
+      "ew": true,
+      "awaken": false
+    },
+    {
+      "id": "williams",
+      "name": "Williams",
+      "type": "tank",
+      "role": "defense",
+      "rarity": "UR",
+      "tier": "S",
+      "ew": true,
+      "awaken": false
+    },
+    {
+      "id": "mason",
+      "name": "Mason",
+      "type": "tank",
+      "role": "attack",
+      "rarity": "UR",
+      "tier": "S",
+      "ew": false,
+      "awaken": false
+    },
+    {
+      "id": "stetmann",
+      "name": "Stetmann",
+      "type": "tank",
+      "role": "attack",
+      "rarity": "UR",
+      "tier": "A",
+      "ew": true,
+      "awaken": false
+    },
+    {
+      "id": "violet",
+      "name": "Violet",
+      "type": "tank",
+      "role": "defense",
+      "rarity": "UR",
+      "tier": "A",
+      "ew": false,
+      "awaken": false
+    },
+    {
+      "id": "monica",
+      "name": "Monica",
+      "type": "tank",
+      "role": "support",
+      "rarity": "SSR",
+      "tier": "B",
+      "ew": false,
+      "awaken": false
+    },
+    {
+      "id": "scarlett",
+      "name": "Scarlett",
+      "type": "tank",
+      "role": "defense",
+      "rarity": "UR",
+      "tier": "B",
+      "ew": false,
+      "awaken": false
+    },
+    {
+      "id": "richard",
+      "name": "Richard",
+      "type": "tank",
+      "role": "attack",
+      "rarity": "SSR",
+      "tier": "B",
+      "ew": false,
+      "awaken": false
+    },
+    {
+      "id": "farhad",
+      "name": "Farhad",
+      "type": "tank",
+      "role": "attack",
+      "rarity": "SSR",
+      "tier": "C",
+      "ew": false,
+      "awaken": false
+    },
+    {
+      "id": "gump",
+      "name": "Gump",
+      "type": "tank",
+      "role": "defense",
+      "rarity": "SR",
+      "tier": "C",
+      "ew": false,
+      "awaken": false
+    },
+    {
+      "id": "loki",
+      "name": "Loki",
+      "type": "tank",
+      "role": "defense",
+      "rarity": "SR",
+      "tier": "C",
+      "ew": false,
+      "awaken": false
+    },
+    {
+      "id": "dva",
+      "name": "DVA",
+      "type": "air",
+      "role": "attack",
+      "rarity": "UR",
+      "tier": "SS",
+      "ew": true,
+      "awaken": true
+    },
+    {
+      "id": "morrison",
+      "name": "Morrison",
+      "type": "air",
+      "role": "attack",
+      "rarity": "UR",
+      "tier": "SS",
+      "ew": true,
+      "awaken": false
+    },
+    {
+      "id": "carlie",
+      "name": "Carlie",
+      "type": "air",
+      "role": "defense",
+      "rarity": "UR",
+      "tier": "S",
+      "ew": true,
+      "awaken": false
+    },
+    {
+      "id": "lucius",
+      "name": "Lucius",
+      "type": "air",
+      "role": "defense",
+      "rarity": "UR",
+      "tier": "S",
+      "ew": true,
+      "awaken": false
+    },
+    {
+      "id": "schuyler",
+      "name": "Schuyler",
+      "type": "air",
+      "role": "attack",
+      "rarity": "UR",
+      "tier": "S",
+      "ew": true,
+      "awaken": false
+    },
+    {
+      "id": "sarah",
+      "name": "Sarah",
+      "type": "air",
+      "role": "support",
+      "rarity": "SSR",
+      "tier": "A",
+      "ew": false,
+      "awaken": false
+    },
+    {
+      "id": "cage",
+      "name": "Cage",
+      "type": "air",
+      "role": "defense",
+      "rarity": "SSR",
+      "tier": "B",
+      "ew": false,
+      "awaken": false
+    },
+    {
+      "id": "maxwell",
+      "name": "Maxwell",
+      "type": "air",
+      "role": "attack",
+      "rarity": "SSR",
+      "tier": "C",
+      "ew": false,
+      "awaken": false
+    },
+    {
+      "id": "ambolt",
+      "name": "Ambolt",
+      "type": "air",
+      "role": "attack",
+      "rarity": "SR",
+      "tier": "C",
+      "ew": false,
+      "awaken": false
+    },
+    {
+      "id": "tesla",
+      "name": "Tesla",
+      "type": "missile",
+      "role": "attack",
+      "rarity": "UR",
+      "tier": "SS",
+      "ew": true,
+      "awaken": true
+    },
+    {
+      "id": "fiona",
+      "name": "Fiona",
+      "type": "missile",
+      "role": "attack",
+      "rarity": "UR",
+      "tier": "SS",
+      "ew": true,
+      "awaken": false
+    },
+    {
+      "id": "swift",
+      "name": "Swift",
+      "type": "missile",
+      "role": "attack",
+      "rarity": "UR",
+      "tier": "S",
+      "ew": true,
+      "awaken": false
+    },
+    {
+      "id": "adam",
+      "name": "Adam",
+      "type": "missile",
+      "role": "defense",
+      "rarity": "UR",
+      "tier": "S",
+      "ew": true,
+      "awaken": false
+    },
+    {
+      "id": "mcgregor",
+      "name": "McGregor",
+      "type": "missile",
+      "role": "defense",
+      "rarity": "UR",
+      "tier": "A",
+      "ew": true,
+      "awaken": false
+    },
+    {
+      "id": "elsa",
+      "name": "Elsa",
+      "type": "missile",
+      "role": "defense",
+      "rarity": "SSR",
+      "tier": "B",
+      "ew": false,
+      "awaken": false
+    },
+    {
+      "id": "venom",
+      "name": "Venom",
+      "type": "missile",
+      "role": "attack",
+      "rarity": "SSR",
+      "tier": "C",
+      "ew": false,
+      "awaken": false
+    },
+    {
+      "id": "blaz",
+      "name": "Blaz",
+      "type": "missile",
+      "role": "attack",
+      "rarity": "SSR",
+      "tier": "C",
+      "ew": false,
+      "awaken": false
+    },
+    {
+      "id": "kane",
+      "name": "Kane",
+      "type": "missile",
+      "role": "attack",
+      "rarity": "SR",
+      "tier": "C",
+      "ew": false,
+      "awaken": false
+    }
   ]
 }

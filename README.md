@@ -8,8 +8,8 @@ Erfasse alles, was dein Account hat, und lass dir sagen, worauf du als Nächstes
 
 | Bereich | Erfasst |
 |---|---|
-| **Helden** | Besitz, Seltenheit, Level, Sterne + Zwischenstufe, 4 Skills, Exklusivwaffe, Erwachen, Kampfkraft, Notiz |
-| **Ausrüstung** | Pro Held 4 Slots (Kanone, Datenchip, Panzerung, Radar) mit Seltenheit, Level und Sternen |
+| **Helden** | Wie im Spiel in vier Reitern: *Attribute* (Level, Kampfkraft, Angriff/HP/Verteidigung/Truppenkapazität, Ausrüstung), *Fähigkeiten* (4 × bis Lv. 40), *Rang* (Sterne + Zwischenstufe), *Exklusive Waffen* (bis Lv. 50, 3 EW-Fähigkeiten, Erwachen) |
+| **Ausrüstung** | Pro Held 4 Slots (Kanone, Datenchip, Panzerung, Radar): Blau/Lila/Gold/Mythisch, Level 0–40, 0–5 Sterne |
 | **Squads** | 4 Squads à 5 Helden, Kampfkraft, Formationsbonus-Anzeige |
 | **Drohne** | Level, Kampffortschritt, 6 Komponenten, Skill-Chip-Sets für Panzer/Flugzeug/Rakete |
 | **Overlord-Gorilla** | Bindungsrang, Spezialtraining (3 Zweige), Beförderung, Skills, Einsatz-Squad |
@@ -26,6 +26,8 @@ Die Startseite berechnet aus deinen Daten eine priorisierte Liste – z. B.:
 - Ausrüstung nach Rollen-Priorität ausbauen bzw. befördern, wenn die Blaupausen reichen
 - Drohnen-Komponenten ausgleichen, nächstes Chip-Set freischalten
 - Gorilla-Training bis zur Einsatzbereitschaft
+
+Unbekannte Werte darfst du leer lassen – sie werden übersprungen statt als 0 gewertet. Jede Empfehlung hat einen **Los**-Button, der direkt zur passenden Stelle springt.
 
 Alle Regeln und Gewichte stehen in [`data/game.json`](data/game.json) und lassen sich anpassen.
 Der Heldenkatalog liegt in [`data/heroes.json`](data/heroes.json) – neue Helden können auch direkt in der App angelegt werden.
