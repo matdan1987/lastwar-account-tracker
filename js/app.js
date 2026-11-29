@@ -80,7 +80,7 @@
     return src ? '<img class="pic '+(images[id]?'personal-pic':'game-art')+'" src="'+esc(src)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '';
   };
   const gearArt = {gun:'cannon',chip:'chip',armor:'armor',radar:'radar'};
-  const gearImage = id => '<img class="gear-art" alt="" loading="lazy" referrerpolicy="no-referrer" src="https://www.lastwartutorial.com/wp-content/uploads/2024/04/equipment-'+gearArt[id]+'.png">';
+  const gearImage = id => '<img class="gear-art" alt="" loading="lazy" referrerpolicy="no-referrer" src="assets/gear/'+id+'.png">';
 
 
   const crest = '<svg class="crest" viewBox="0 0 26 22"><path d="M2 3l5 2 6-4 6 4 5-2-2 10c-1 5-5 8-9 9-4-1-8-4-9-9z" fill="#ffb21f" stroke="#7a3e00" stroke-width="1.6"/><path d="M7 7l12 9M19 7L7 16" stroke="#c2410c" stroke-width="2.6" stroke-linecap="round"/></svg>';
@@ -254,6 +254,44 @@
   function numInput(path, val, opts = {}) {
     const { min = 0, max = '', rerender = '', placeholder = '' } = opts;
     return `<input type="number" inputmode="numeric" data-bind="${path}" data-type="num" ${rerender ? `data-rerender="${rerender}"` : ''} value="${known(val) ? esc(val) : ''}" min="${min}" ${max !== '' ? `max="${max}"` : ''} placeholder="${esc(placeholder)}">`;
+  }
+  const statFactors = {'1':1,K:1000,M:1000000};
+  function parseStat(raw, unit) {
+    const s = String(raw).trim();
+    if (!s) return '';
+    if (!/^\d+(?:[.,]\d+)?$/.test(s)) return null;
+    const n = Number(s.replace(',', '.')) * statFactors[unit];
+    const rounded = Math.round(n);
+    return Number.isSafeInteger(rounded) && n >= 0 ? rounded : null;
+  }
+  function statInput(id, key, label, h) {
+    const path = 'heroes.' + id + '.' + key;
+    const raw = h[key];
+    const unit = Object.hasOwn(statFactors,h.statUnits?.[key]) ? h.statUnits[key] : '1';
+    const display = known(raw) ? String(Number(raw) / statFactors[unit]).replace('.', ',') : '';
+    return `<div class="stat"><label class="label" for="stat-${esc(id)}-${key}">${esc(label)}</label>
+      <div class="stat-entry"><input id="stat-${esc(id)}-${key}" type="text" inputmode="decimal" autocomplete="off" data-stat-path="${esc(path)}" aria-label="${esc(label)}" value="${esc(display)}" placeholder="0">
+      <select data-stat-unit aria-label="Einheit für ${esc(label)}">${[['1','1'],['K','K'],['M','M']].map(([v,l])=>`<option value="${v}" ${v===unit?'selected':''}>${l}</option>`).join('')}</select></div>
+      <div class="stat-preview" aria-live="polite">${known(raw)?fmt(raw):'–'}</div></div>`;
+  }
+  function onStatInput(e) {
+    const t=e.target, entry=t.closest('.stat-entry');
+    if (!entry) return false;
+    const input=entry.querySelector('[data-stat-path]'), select=entry.querySelector('[data-stat-unit]');
+    if (!input || !select) return false;
+    const [,id,key]=input.dataset.statPath.split('.');
+    if (!['atk','hp','def','cap'].includes(key) || !Object.hasOwn(statFactors,select.value)) return true;
+    const value=parseStat(input.value,select.value);
+    const preview=entry.parentElement.querySelector('.stat-preview');
+    input.setCustomValidity(value===null?'Bitte eine positive Zahl mit Komma oder Punkt eingeben.':'');
+    if(value===null){preview.textContent='Ungültige Zahl';return true;}
+    const h=ensureHero(id);
+    h.statUnits=h.statUnits||{};
+    h.statUnits[key]=select.value;
+    h[key]=value;
+    preview.textContent=value===''?'–':fmt(value);
+    save();
+    return true;
   }
   function textInput(path, val, placeholder = '') {
     return `<input type="text" data-bind="${path}" data-type="str" value="${esc(val ?? '')}" placeholder="${esc(placeholder)}">`;
@@ -477,21 +515,23 @@
           ${gearImage(s.id)}<div class="gn">${esc(s.label)}</div>
           <div class="pips">${pips}</div>
           ${select(`${base}.gear.${s.id}.r`, known(g.r) ? g.r : '', gearOpts, { type: 'num', rerender: 'hero' })}
-          <div class="field-row" style="gap:6px;grid-template-columns:1fr 1fr">
-            ${numInput(`${base}.gear.${s.id}.l`, g.l, { max: GAME.gear.maxLevel, rerender: 'hero', placeholder: 'Lv' })}
-            ${numInput(`${base}.gear.${s.id}.s`, g.s, { max: GAME.gear.maxStars, rerender: 'hero', placeholder: '★' })}
+          <div class="field-row gear-fields">
+            ${field('Level (0–'+GAME.gear.maxLevel+')', numInput(`${base}.gear.${s.id}.l`, g.l, { max: GAME.gear.maxLevel, rerender: 'hero', placeholder: 'Level' }))}
+            ${field('Rang (0–'+GAME.gear.maxStars+')', select(`${base}.gear.${s.id}.s`, g.s, Array.from({length:GAME.gear.maxStars+1},(_,i)=>({value:i,label:i+' / '+GAME.gear.maxStars})), {type:'num',rerender:'hero'}))}
           </div>
         </div>`;
       }).join('');
       body = `
         <div class="gear-grid">${tiles}</div>
+        <p class="note gear-explain">Level = Ausrüstungslevel im Spiel. Rang = Anzahl der gefüllten Aufwertungssymbole unter dem Gegenstand (0–5). Bei fünf goldenen Symbolen Rang 5 wählen.</p>
         <div class="big-lv">LV ${num(h.level) || 1}</div>
         <div class="stats">
-          <div class="stat"><div class="label">Angriff</div>${numInput(`${base}.atk`, h.atk)}</div>
-          <div class="stat"><div class="label">HP</div>${numInput(`${base}.hp`, h.hp)}</div>
-          <div class="stat"><div class="label">Verteidigung</div>${numInput(`${base}.def`, h.def)}</div>
-          <div class="stat"><div class="label">Truppenkap.</div>${numInput(`${base}.cap`, h.cap)}</div>
+          ${statInput(id,'atk','Angriff',h)}
+          ${statInput(id,'hp','HP',h)}
+          ${statInput(id,'def','Verteidigung',h)}
+          ${statInput(id,'cap','Truppenkapazität',h)}
         </div>
+        <p class="note stat-explain">1 = einzelne Einheiten · K = Tausend · M = Millionen. Die Einheit bezieht sich auf die eingegebene Zahl. Darunter erscheint der vollständige gespeicherte Wert.</p>
         <div class="card">
           <label class="check" style="justify-content:center;margin-bottom:10px"><input type="checkbox" data-bind="${base}.owned" data-type="bool" data-rerender="hero" ${h.owned ? 'checked' : ''}> Besitze ich</label>
           <div class="field-row">
@@ -1062,6 +1102,7 @@
   // ---------------------------------------------------------------- events
   function onInput(e) {
     const t = e.target;
+    if (t.dataset.statPath !== undefined || t.dataset.statUnit !== undefined) { onStatInput(e); return; }
     const path = t.dataset.bind;
     if (!path) return;
     let val;
@@ -1158,8 +1199,8 @@
   async function init() {
     try {
       const [g, h] = await Promise.all([
-        fetch('data/game-20261129-r4.json', { cache: 'no-cache' }).then(r => r.json()),
-        fetch('data/heroes-20261129-r4.json', { cache: 'no-cache' }).then(r => r.json())
+        fetch('data/game-20261129-r5.json', { cache: 'no-cache' }).then(r => r.json()),
+        fetch('data/heroes-20261129-r5.json', { cache: 'no-cache' }).then(r => r.json())
       ]);
       GAME = g; BASE_HEROES = h.heroes;
     } catch (e) {
