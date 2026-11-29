@@ -132,7 +132,7 @@
   function starsHtml(stars, step) {
     let s = '';
     for (let i = 1; i <= GAME.hero.maxStars; i++) s += i <= stars ? '★' : '<span class="off">★</span>';
-    return `<span class="stars">${s}</span>${step ? `<span class="muted small"> +${step}</span>` : ''}`;
+    return `<span class="stars">${s}${step ? `<span class="step">+${step}</span>` : ''}</span>`;
   }
   function numInput(path, val, opts = {}) {
     const { min = 0, max = '', step = 1, rerender = '', placeholder = '' } = opts;
@@ -176,8 +176,14 @@
   function render(tab = currentTab) {
     const el = $(`.view[data-view="${tab}"]`);
     if (el) el.innerHTML = views[tab]();
+    renderHeader();
+  }
+  function renderHeader() {
     const p = state.profile;
-    $('#brandSub').textContent = [p.name, p.server ? `Server ${p.server}` : '', p.alliance].filter(Boolean).join(' · ') || 'Last War: Survival';
+    $('#brandTitle').textContent = p.name || 'Commander';
+    $('#brandSub').textContent = [p.server ? `Server #${p.server}` : '', p.alliance ? `[${p.alliance}]` : '', p.hq ? `HQ ${p.hq}` : ''].filter(Boolean).join(' · ') || 'Last War: Survival · Account-Tracker';
+    $('#avatar').textContent = (p.name || 'LW').replace(/[^A-Za-zÄÖÜäöü0-9]/g, '').slice(0, 2).toUpperCase() || 'LW';
+    $('#powerTop').textContent = p.power ? fmtShort(p.power) : '–';
   }
 
   // ---------- Overview / Fokus
@@ -238,8 +244,8 @@
       </div>` : ''}
 
       <div class="stats">
-        <div class="stat"><div class="label">Gesamt-Kampfkraft</div><div class="value cyan">${p.power ? fmtShort(p.power) : '–'}</div></div>
-        <div class="stat"><div class="label">Haupttyp</div><div class="value violet">${esc(GAME.types[mainType].label)}</div></div>
+        <div class="stat"><div class="label">Gesamt-Kampfkraft</div><div class="value gold">${p.power ? fmtShort(p.power) : '–'}</div></div>
+        <div class="stat"><div class="label">Haupttyp</div><div class="value blue">${esc(GAME.types[mainType].label)}</div></div>
         <div class="stat"><div class="label">Squad 1 Formation</div><div class="value" style="font-size:15px">${esc(formation.label)}</div></div>
         <div class="stat"><div class="label">Helden (UR)</div><div class="value">${owned.length} <span class="muted small">(${urCount})</span></div></div>
       </div>
@@ -330,15 +336,27 @@
     const inSquad = state.squads.findIndex(s => s.heroes.includes(c.id));
     const gearDots = owned ? GAME.gear.slots.map(s => `<span class="gear-dot r${num(h.gear?.[s.id]?.r)}"></span>`).join('') : '';
     return `
-      <button class="hero-card ${owned ? '' : 'unowned'}" data-action="hero" data-id="${esc(c.id)}">
-        <div class="name">${esc(c.name)}</div>
-        <div class="badges">${typeBadge(c.type)}${tierBadge(c.tier)}${rarityBadge(rar)}</div>
-        ${owned ? `
-          <div>${starsHtml(num(h.stars), num(h.starStep))}</div>
-          <div class="meta"><span>Lv. ${num(h.level) || 1}</span><span>${inSquad >= 0 ? 'S' + (inSquad + 1) : ''}${c.ew && num(h.ew) ? ' · EW ' + num(h.ew) : ''}</span></div>
-          <div class="gear-dots">${gearDots}</div>
-        ` : `<div class="meta"><span>${esc(GAME.roles[c.role] || '')}</span></div><div class="meta"><span>+ erfassen</span></div>`}
+      <button class="hero-card rar-${esc(rar)} ${owned ? '' : 'unowned'}" data-action="hero" data-id="${esc(c.id)}" aria-label="${esc(c.name)}">
+        <span class="rays"></span>
+        <span class="type-ic" title="${esc(GAME.types[c.type]?.label)}">${typeIcon(c.type)}</span>
+        <span class="tier">${tierBadge(c.tier)}</span>
+        ${inSquad >= 0 && owned ? `<span class="squad-tag">S${inSquad + 1}</span>` : ''}
+        <span class="portrait">${esc(c.name.charAt(0))}</span>
+        <span class="foot">
+          ${owned ? `<span class="lv">Lv.${num(h.level) || 1}</span>` : ''}
+          <span class="name" style="display:block">${esc(c.name)}</span>
+          ${owned ? `<span style="display:block">${starsHtml(num(h.stars), num(h.starStep))}</span><span class="gear-dots">${gearDots}</span>`
+                  : `<span class="small" style="display:block;color:#ddd">+ erfassen</span>`}
+        </span>
       </button>`;
+  }
+  function typeIcon(t) {
+    const icons = {
+      tank: '<svg viewBox="0 0 24 24" fill="#7ee8ff"><rect x="2" y="13" width="20" height="6" rx="3"/><rect x="6" y="8" width="10" height="5" rx="1.5"/><rect x="15" y="9.5" width="8" height="2" rx="1"/></svg>',
+      air: '<svg viewBox="0 0 24 24" fill="#d4c2ff"><path d="M12 1.5l2 7 8 5v2.5l-8-2.5v4.5l2.5 2V22L12 20.8 7.5 22v-2l2.5-2v-4.5l-8 2.5v-2.5l8-5z"/></svg>',
+      missile: '<svg viewBox="0 0 24 24" fill="#ffb0b0"><path d="M12 1c2.5 2 4 5 4 9v7l2.5 3v2h-4l-1-2h-3l-1 2h-4v-2L8 17v-7c0-4 1.5-7 4-9z"/></svg>'
+    };
+    return icons[t] || '';
   }
 
   function openHero(id) {
@@ -351,7 +369,7 @@
       const g = h.gear[s.id];
       const prioIdx = (GAME.gear.priorityByRole[c.role] || []).indexOf(s.id);
       return `
-        <div class="gear-box">
+        <div class="gear-box g${num(g.r)}">
           <div class="gt"><span>${esc(s.label)}</span><span class="muted small">Prio ${prioIdx + 1}</span></div>
           ${field('Seltenheit', select(`${base}.gear.${s.id}.r`, g.r, GAME.gear.rarities.map((r, i) => ({ value: i, label: r })), { type: 'num' }))}
           <div class="field-row">
@@ -362,7 +380,7 @@
     }).join('');
 
     openSheet(`
-      <div class="sheet-head">
+      <div class="sheet-head rar-${esc(h.rarity || c.rarity)}">
         <div>
           <h2>${esc(c.name)}</h2>
           <div class="badges" style="display:flex;gap:4px;margin-top:6px">${typeBadge(c.type)}${tierBadge(c.tier)}<span class="badge">${esc(GAME.roles[c.role])}</span>${c.awaken ? '<span class="badge tier-S">Erwachen</span>' : ''}</div>
@@ -509,7 +527,7 @@
       </div>
       <div class="${g.unlocked ? '' : 'hidden'}">
         <div class="card">
-          <h3>Bindung & Einsatz ${deployable ? '<span class="badge tier-A">einsatzbereit</span>' : '<span class="badge">noch nicht einsatzbereit</span>'}</h3>
+          <h3>Bindung & Einsatz ${deployable ? '<span class="badge ok">einsatzbereit</span>' : '<span class="badge">noch nicht einsatzbereit</span>'}</h3>
           <div class="field-row">
             ${field('Bindungsrang', select('gorilla.bond', g.bond, bondOpts, { type: 'num', rerender: 'gorilla' }))}
             ${field('Beförderungsstufe', numInput('gorilla.promotion', g.promotion))}
@@ -575,7 +593,7 @@
               <button class="btn small danger" data-action="delcustom" data-i="${i}">Entfernen</button>
             </div>
           </div>`).join('')}
-        <button class="btn" data-action="addcustom">+ Bereich hinzufügen</button>
+        <button class="btn green" data-action="addcustom">+ Bereich hinzufügen</button>
       </div>
 
       <div class="card chart">
@@ -597,7 +615,7 @@
           <div class="field"><label>Meta-Stufe</label><select id="nhTier">${Object.keys(GAME.tierScore).map(t => `<option ${t === 'A' ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
         </div>
         <label class="check small" style="margin-bottom:10px"><input type="checkbox" id="nhAwaken"> Hat Erwachen</label>
-        <button class="btn" data-action="addhero">Held anlegen</button>
+        <button class="btn green" data-action="addhero">Held anlegen</button>
       </div>
 
       <div class="card">
@@ -755,6 +773,7 @@
     if (path.startsWith('heroes.')) ensureHero(path.split('.')[1]);
     setPath(state, path, val);
     save();
+    if (path.startsWith('profile.')) renderHeader();
     if (e.type === 'change' && t.dataset.rerender) render(t.dataset.rerender);
   }
 
