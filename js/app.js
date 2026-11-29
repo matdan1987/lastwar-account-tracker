@@ -49,7 +49,7 @@
   }
 
   // ---------------------------------------------------------------- icons (eigene Zeichnungen)
-  const uiArt = new Set(["app-icon", "awakening-kimberly", "ew-adam", "ew-carlie", "ew-dva", "ew-kimberly", "ew-lucius", "ew-marshall", "ew-mcgregor", "ew-murphy", "ew-schuyler", "ew-swift", "ew-tesla", "resource-bondBadges", "resource-certificates", "resource-combatData", "resource-droneParts", "resource-ewMaterial", "resource-guidebooks", "resource-legBlueprints", "resource-ore", "resource-skillMedals", "resource-urShards", "role-attack", "role-defense", "role-support", "skill-kimberly-1", "skill-kimberly-2", "skill-kimberly-3", "skill-kimberly-4", "skill-mason-1", "skill-mason-2", "skill-mason-3", "skill-mason-4", "skill-murphy-1", "skill-murphy-2", "skill-murphy-3", "skill-murphy-4", "type-air", "type-missile", "type-tank"]);
+  const uiArt = new Set(["app-icon", "awakening-comparison", "awakening-kimberly", "drone-armor", "drone-fuel", "drone-missile", "drone-radar", "drone-scope", "drone-turbo", "ew-adam", "ew-carlie", "ew-dva", "ew-fiona", "ew-kimberly", "ew-lucius", "ew-marshall", "ew-mcgregor", "ew-morrison", "ew-murphy", "ew-schuyler", "ew-stetmann", "ew-swift", "ew-tesla", "overlord-skill", "resource-bondBadges", "resource-certificates", "resource-chipBasic", "resource-chipPremium", "resource-combatData", "resource-droneParts", "resource-ewMaterial", "resource-guidebooks", "resource-legBlueprints", "resource-ore", "resource-skillMedals", "resource-urShards", "role-attack", "role-defense", "role-support", "skill-adam-1", "skill-adam-2", "skill-adam-3", "skill-adam-4", "skill-carlie-4", "skill-dva-1", "skill-dva-2", "skill-dva-3", "skill-dva-4", "skill-fiona-1", "skill-fiona-2", "skill-fiona-3", "skill-fiona-4", "skill-kimberly-1", "skill-kimberly-2", "skill-kimberly-3", "skill-kimberly-4", "skill-lucius-1", "skill-lucius-2", "skill-lucius-3", "skill-lucius-4", "skill-marshall-2", "skill-marshall-4", "skill-mason-1", "skill-mason-2", "skill-mason-3", "skill-mason-4", "skill-mcgregor-4", "skill-morrison-1", "skill-morrison-2", "skill-morrison-3", "skill-morrison-4", "skill-murphy-1", "skill-murphy-2", "skill-murphy-3", "skill-murphy-4", "skill-schuyler-4", "skill-stetmann-1", "skill-stetmann-2", "skill-stetmann-3", "skill-stetmann-4", "skill-swift-2", "skill-swift-4", "skill-tesla-1", "skill-tesla-2", "skill-tesla-3", "skill-tesla-4", "skill-violet-1", "skill-violet-2", "skill-violet-3", "skill-violet-4", "skill-williams-2", "skill-williams-3", "skill-williams-4", "star-gold", "type-air", "type-missile", "type-tank"]);
   function uiIcon(id, cls='') {
     return uiArt.has(id) ? '<img class="game-ui-icon '+cls+'" src="assets/ui/'+id+'.png" alt="" decoding="async">' : '';
   }
@@ -245,9 +245,9 @@
   function starsHtml(stars, step) {
     let s = '';
     for (let i = 1; i <= GAME.hero.maxStars; i++) {
-      if (i <= stars) s += '★';
-      else if (i === stars + 1 && step) s += '<span class="half">★</span>';
-      else s += '<span class="off">★</span>';
+      if (i <= stars) s += uiIcon('star-gold','rank-star');
+      else if (i === stars + 1 && step) s += '<span class="half">'+uiIcon('star-gold','rank-star')+'</span>';
+      else s += '<span class="off">'+uiIcon('star-gold','rank-star')+'</span>';
     }
     return `<span class="stars">${s}</span>`;
   }
@@ -506,7 +506,7 @@
         const v = h.skills[i];
         const max = known(v) && num(v) >= GAME.hero.maxSkill;
         return `<div class="skill">
-          <div class="skill-ic ${max ? 'max' : ''}">${uiIcon('skill-'+id+'-'+(i+1),'skill-original') || i+1}</div>
+          <div class="skill-ic ${max ? 'max' : ''}">${(i===3 && num(h.awaken)>0 ? '✦' : uiIcon('skill-'+id+'-'+(i+1),'skill-original')) || i+1}</div>
           <div>
             <div class="sn">${esc(i===3 && num(h.awaken)>0 ? "Erwachte Fähigkeit" : l)} <span class="sl">Lv.${known(v) ? num(v) : '?'}<small>/${GAME.hero.maxSkill}</small></span></div>
             ${numInput(`${base}.skills.${i}`, v, { min: 1, max: GAME.hero.maxSkill, rerender: 'hero', placeholder: 'Level' })}
@@ -557,7 +557,7 @@
         ${field('Vorhandene Erwachen-Splitter',numInput(`${base}.awakeningShards`,h.awakeningShards,{min:0,rerender:'hero'}))}
         <div class="awaken-progress"><span style="width:${clamp(num(h.awakeningShards)/GAME.hero.awakenShardGate*100,0,100)}%"></span></div>
         ${field('Erwachen-Sterne (0 = nicht erwacht)',numInput(`${base}.awaken`,h.awaken,{min:0,max:GAME.hero.maxAwaken,rerender:'hero'}))}
-        <p class="note">Erwachen ersetzt die vierte Fähigkeit (Expertise) und übernimmt deren Effekte. Die Freischaltung erfolgt je nach Saisonwoche. Werte werden manuell aus dem Spiel übernommen.</p>
+        ${["kimberly","dva","tesla"].includes(id) ? '<figure class="awakening-reference"><img src="assets/ui/awakening-comparison.png" alt="Kimberly, DVA und Tesla vor und nach dem Erwachen" loading="lazy"><figcaption>Spielreferenz: Kimberly, DVA und Tesla vor und nach dem Erwachen</figcaption></figure>' : ''}<p class="note">Erwachen ersetzt die vierte Fähigkeit (Expertise) und übernimmt deren Effekte. Die Freischaltung erfolgt je nach Saisonwoche. Werte werden manuell aus dem Spiel übernommen.</p>
       </div>`;
     } else {
       heroTab='attr'; return heroSheetHtml(id);
@@ -632,7 +632,7 @@
       </div>
       <div class="card">
         <h3>Komponenten</h3>
-        <div class="field-row">${GAME.drone.components.map(c => field(c.label, numInput(`drone.components.${c.id}`, d.components[c.id]))).join('')}</div>
+        <div class="field-row">${GAME.drone.components.map(c => field(c.label, `<div class="resource-input">${uiIcon('drone-'+c.id)}${numInput(`drone.components.${c.id}`, d.components[c.id])}</div>`)).join('')}</div>
       </div>
       ${Object.keys(GAME.types).map(t => `
         <div class="card">
@@ -679,7 +679,7 @@
           ${GAME.gorilla.trainingTracks.map(t => progressRow(t.label.split(' ')[0], num(g.training[t.id]) / GAME.gorilla.deployTraining)).join('')}
         </div>
         <div class="card">
-          <h3>Fähigkeiten</h3>
+          <h3 class="icon-heading">${uiIcon('overlord-skill')} Fähigkeiten</h3>
           <div class="field-row">${Array.from({ length: GAME.gorilla.skillCount }, (_, i) => field(`Fähigkeit ${i + 1}`, numInput(`gorilla.skills.${i}`, (g.skills || [])[i]))).join('')}</div>
         </div>
         <div class="card">
@@ -1158,8 +1158,8 @@
   async function init() {
     try {
       const [g, h] = await Promise.all([
-        fetch('data/game.json', { cache: 'no-cache' }).then(r => r.json()),
-        fetch('data/heroes.json', { cache: 'no-cache' }).then(r => r.json())
+        fetch('data/game-20261129-r4.json', { cache: 'no-cache' }).then(r => r.json()),
+        fetch('data/heroes-20261129-r4.json', { cache: 'no-cache' }).then(r => r.json())
       ]);
       GAME = g; BASE_HEROES = h.heroes;
     } catch (e) {

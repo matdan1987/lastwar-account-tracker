@@ -541,3 +541,13 @@ hr.sep { border: 0; border-top: 1px solid rgba(255,255,255,.12); margin: 12px 0;
 .resource-input{display:flex;align-items:center;gap:6px;min-width:0}
 .resource-input .game-ui-icon{width:34px;height:34px}
 .resource-input input{min-width:0;flex:1}
+
+/* Additional original artwork */
+.stars{display:inline-flex;align-items:center;justify-content:center;gap:0}
+.stars .rank-star{width:1em;height:1.13em;vertical-align:middle}
+.stars .off .rank-star{filter:grayscale(1) brightness(.42)}
+.stars .half .rank-star{filter:saturate(.6) brightness(.8)}
+.resource-input img{width:40px;height:40px}
+.awakening-reference{margin:12px 0 0;text-align:center}
+.awakening-reference img{max-width:100%;height:auto;border-radius:6px;display:block;margin:auto}
+.awakening-reference figcaption{font-size:12px;color:#c1d5ef;margin-top:5px}
