@@ -607,6 +607,7 @@
           `<div class="row"><span>${new Date(h.date).toLocaleDateString('de-DE')}</span><span class="v">${h.power ? fmtShort(h.power) : '–'}</span></div>`).join('')}</div>
           <div class="btn-row"><button class="btn small danger" data-action="clearhist">Verlauf leeren</button></div>` : ''}
       </div>
+      ${imagesCard()}
       <div class="card">
         <h3>Eigener Held</h3>
         <div class="card-sub">Neuer Held im Spiel, der noch nicht im Katalog steht?</div>
@@ -724,6 +725,137 @@
     if (saveImages()) toast('Bild gespeichert (nur auf diesem Gerät)');
     closeCropper(); refreshHeroSheet();
   }
+  // ---------------------------------------------------------------- Heldenbilder für alle Helden
+  const OUT_W = 240, OUT_H = 320;
+  const normName = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+  let pending = [];          // nicht zugeordnete Uploads: { url, data }
+  const shot = { img: null, url: '', cx: 0, cy: 0, w: 0.2, set: false };
+
+  function imagesCard() {
+    const all = catalog();
+    const withPic = all.filter(c => images[c.id]).length;
+    return `<div class="card">
+      <h3>Heldenbilder</h3>
+      <div class="card-sub">${withPic} von ${all.length} Helden haben ein Bild. Bilder bleiben auf diesem Gerät und kommen beim Export mit.</div>
+      <div class="btn-row">
+        <button class="btn green" data-action="bulkimg">Mehrere Bilder hochladen</button>
+        <button class="btn" data-action="shotimg">Aus Screenshot ausschneiden</button>
+      </div>
+      <p class="note">Tipp: Dateien wie den Helden benennen (z. B. <b>kimberly.png</b>, <b>dva.jpg</b>) – dann werden sie automatisch zugeordnet.</p>
+      ${pending.length ? `<h4>Noch zuordnen (${pending.length})</h4>
+        <div class="assign-grid">${pending.map((p, i) => `<div class="assign">
+          <img src="${p.data}" alt="">
+          <select data-pending="${i}"><option value="">Held wählen …</option>${heroOptions(true)}</select>
+          <button class="btn small grey" data-action="droppending" data-i="${i}">Verwerfen</button>
+        </div>`).join('')}</div>` : ''}
+      ${withPic ? `<div class="thumbs">${all.filter(c => images[c.id]).map(c => `<button class="thumb" data-action="hero" data-id="${esc(c.id)}" title="${esc(c.name)}"><img src="${images[c.id]}" alt=""><span>${esc(c.name)}</span></button>`).join('')}</div>
+        <div class="btn-row"><button class="btn small danger" data-action="clearimgs">Alle Bilder entfernen</button></div>` : ''}
+    </div>`;
+  }
+  function heroOptions(markMissing, selected) {
+    return catalog().slice().sort((a, b) => a.name.localeCompare(b.name))
+      .map(c => `<option value="${esc(c.id)}" ${c.id === selected ? 'selected' : ''}>${esc(c.name)}${markMissing && !images[c.id] ? '' : ' ✓'}</option>`).join('');
+  }
+  function loadImg(src) {
+    return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+  }
+  function cropTo(img, sx, sy, sw, sh) {
+    const cv = document.createElement('canvas'); cv.width = OUT_W; cv.height = OUT_H;
+    const ctx = cv.getContext('2d'); ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, OUT_W, OUT_H);
+    return cv.toDataURL('image/jpeg', 0.82);
+  }
+  function coverCrop(img) {   // 3:4, oben ausgerichtet (Gesichter sitzen meist oben)
+    const W = img.naturalWidth, H = img.naturalHeight, r = OUT_W / OUT_H;
+    let sw = W, sh = W / r;
+    if (sh > H) { sh = H; sw = H * r; }
+    return cropTo(img, (W - sw) / 2, 0, sw, sh);
+  }
+  function matchHero(fileName) {
+    const base = normName(fileName.replace(/\.[^.]+$/, ''));
+    if (!base) return null;
+    const all = catalog();
+    const exact = all.find(c => normName(c.id) === base || normName(c.name) === base);
+    if (exact) return exact.id;
+    const hits = all.filter(c => base.includes(normName(c.name))).sort((a, b) => b.name.length - a.name.length);
+    return hits.length ? hits[0].id : null;
+  }
+  async function bulkUpload(files) {
+    let auto = 0;
+    for (const f of files) {
+      const url = URL.createObjectURL(f);
+      try {
+        const data = coverCrop(await loadImg(url));
+        const id = matchHero(f.name);
+        if (id) { images[id] = data; auto++; } else pending.push({ data });
+      } catch (e) { toast(`${f.name} konnte nicht gelesen werden`); }
+      URL.revokeObjectURL(url);
+    }
+    saveImages();
+    toast(`${auto} automatisch zugeordnet${pending.length ? `, ${pending.length} offen` : ''}`);
+    render('more');
+  }
+
+  // Screenshot-Ausschneider: auf Karte tippen → Rahmen → Held wählen → zuweisen
+  async function openShot(file) {
+    if (shot.url) URL.revokeObjectURL(shot.url);
+    shot.url = URL.createObjectURL(file);
+    try { shot.img = await loadImg(shot.url); } catch (e) { toast('Screenshot konnte nicht geladen werden'); return; }
+    shot.set = false;
+    const el = $('#cropper');
+    el.innerHTML = `
+      <div class="crop-box shot-box">
+        <h3 class="center">Aus Screenshot ausschneiden</h3>
+        <p class="center small" style="margin:4px 0 8px">Auf eine Heldenkarte tippen, Held wählen, „Zuweisen“.</p>
+        <div class="shot-stage" id="shotStage"><img src="${shot.url}" alt="" draggable="false"><div class="shot-frame" id="shotFrame" hidden></div></div>
+        <label class="small">Rahmengröße</label>
+        <input type="range" id="shotSize" min="0.08" max="0.6" step="0.005" value="${shot.w}">
+        <select id="shotHero">${heroOptions(true, nextMissing())}</select>
+        <div class="btn-row"><button class="btn grey" data-action="shotdone">Fertig</button><button class="btn green" data-action="shotassign">Zuweisen</button></div>
+      </div>`;
+    el.hidden = false;
+    $('#shotStage').addEventListener('click', ev => {
+      const r = ev.currentTarget.getBoundingClientRect();
+      shot.cx = (ev.clientX - r.left) / r.width; shot.cy = (ev.clientY - r.top) / r.height; shot.set = true; drawShot();
+    });
+    $('#shotSize').addEventListener('input', ev => { shot.w = Number(ev.target.value); drawShot(); });
+  }
+  function shotRect() {   // in Bild-Pixeln, 3:4, im Bild gehalten
+    const W = shot.img.naturalWidth, H = shot.img.naturalHeight;
+    const sw = shot.w * W, sh = sw * OUT_H / OUT_W;
+    const sx = clamp(shot.cx * W - sw / 2, 0, Math.max(0, W - sw)), sy = clamp(shot.cy * H - sh / 2, 0, Math.max(0, H - sh));
+    return { sx, sy, sw, sh, W, H };
+  }
+  function drawShot() {
+    if (!shot.set) return;
+    const { sx, sy, sw, sh, W, H } = shotRect();
+    const f = $('#shotFrame');
+    f.hidden = false;
+    f.style.left = (sx / W * 100) + '%'; f.style.top = (sy / H * 100) + '%';
+    f.style.width = (sw / W * 100) + '%'; f.style.height = (sh / H * 100) + '%';
+  }
+  function nextMissing() {
+    const owned = catalog().filter(c => state.heroes[c.id]?.owned && !images[c.id]);
+    const any = catalog().filter(c => !images[c.id]);
+    return (owned[0] || any[0] || {}).id;
+  }
+  function shotAssign() {
+    if (!shot.set) { toast('Erst auf eine Karte tippen'); return; }
+    const id = $('#shotHero').value;
+    if (!id) { toast('Held wählen'); return; }
+    const { sx, sy, sw, sh } = shotRect();
+    images[id] = cropTo(shot.img, sx, sy, sw, sh);
+    if (saveImages()) toast(`${catMap()[id].name} gespeichert`);
+    shot.set = false; $('#shotFrame').hidden = true;
+    $('#shotHero').innerHTML = heroOptions(true, nextMissing());
+  }
+  function closeShot() {
+    if (shot.url) URL.revokeObjectURL(shot.url);
+    shot.url = ''; shot.img = null;
+    $('#cropper').hidden = true; $('#cropper').innerHTML = '';
+    render(currentTab);
+  }
+
   function closeCropper() {
     const im = $('#cropImg'); if (im) URL.revokeObjectURL(im.src);
     $('#cropper').hidden = true; $('#cropper').innerHTML = ''; crop.img = null;
@@ -854,6 +986,12 @@
       case 'delimg': if (openHeroId && window.confirm('Bild dieses Helden entfernen?')) { delete images[openHeroId]; saveImages(); refreshHeroSheet(); } break;
       case 'cropcancel': closeCropper(); break;
       case 'cropok': applyCrop(); break;
+      case 'bulkimg': $('#bulkFile').click(); break;
+      case 'shotimg': $('#shotFile').click(); break;
+      case 'shotassign': shotAssign(); break;
+      case 'shotdone': closeShot(); break;
+      case 'droppending': pending.splice(Number(b.dataset.i), 1); render('more'); break;
+      case 'clearimgs': if (window.confirm('Alle Heldenbilder auf diesem Gerät entfernen?')) { images = {}; saveImages(); render('more'); } break;
       case 'skillsmax':
         if (openHeroId) { ensureHero(openHeroId).skills = Array(GAME.hero.skillCount).fill(GAME.hero.maxSkill); save(); refreshHeroSheet(); }
         break;
@@ -907,6 +1045,17 @@
     }
     load();
     loadImages();
+    $('#bulkFile').addEventListener('change', e => { const f = Array.from(e.target.files || []); e.target.value = ''; if (f.length) bulkUpload(f); });
+    $('#shotFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) openShot(f); });
+    document.addEventListener('change', e => {
+      const t = e.target;
+      if (t.dataset && t.dataset.pending !== undefined && t.value) {
+        const i = Number(t.dataset.pending);
+        if (images[t.value] && !window.confirm(`${catMap()[t.value].name} hat schon ein Bild. Ersetzen?`)) { t.value = ''; return; }
+        images[t.value] = pending[i].data; pending.splice(i, 1); saveImages();
+        toast(`${catMap()[t.value].name} zugeordnet`); render('more');
+      }
+    });
     $('#imgFile').addEventListener('change', e => { if (e.target.files[0]) openCropper(e.target.files[0]); e.target.value = ''; });
     document.addEventListener('input', onInput);
     document.addEventListener('change', onInput);

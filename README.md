@@ -34,7 +34,7 @@ Der Heldenkatalog liegt in [`data/heroes.json`](data/heroes.json) – neue Helde
 
 ## Eigene Heldenbilder
 
-Im Helden-Detail aufs Porträt tippen, einen eigenen Screenshot wählen und zuschneiden. Bilder werden **nur lokal im Browser** gespeichert (und beim Export mitgenommen) – sie landen nie im Repository.
+Unter **Mehr → Heldenbilder**: mehrere Bilder auf einmal hochladen (Dateiname = Heldenname → automatische Zuordnung) oder Karten direkt aus einem Screenshot der Helden-Liste ausschneiden. Einzelne Bilder auch im Helden-Detail per Tipp aufs Porträt. Bilder werden **nur lokal im Browser** gespeichert (und beim Export mitgenommen) – sie landen nie im Repository.
 
 ## Daten & Datenschutz
 
