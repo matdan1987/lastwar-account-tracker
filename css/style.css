@@ -525,3 +525,5 @@ hr.sep { border: 0; border-top: 1px solid rgba(255,255,255,.12); margin: 12px 0;
 .awakening{border:1px solid #b77c35;background:linear-gradient(180deg,#39476d,#263655)}
 .awaken-state{font-size:18px;text-align:center;font-weight:800;margin:8px 0}
 @media(min-width:700px){[data-view="heroes"] .grid-hero{grid-template-columns:repeat(auto-fill,minmax(126px,1fr))}}
+
+.hero-card.unowned{filter:none;opacity:1}.hero-card.unowned .foot{opacity:.95}

@@ -89,7 +89,7 @@
     return src ? '<img class="pic '+(images[id]?'personal-pic':'game-art')+'" src="'+esc(src)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '';
   };
   const gearArt = {gun:'cannon',chip:'chip',armor:'armor',radar:'radar'};
-  const gearImage = id => '<img class="gear-art" alt="" loading="lazy" referrerpolicy="no-referrer" src="https://www.lastwartutorial.com/wp-content/uploads/2024/04/equipment-'+gearArt[id]+'.png">';
+  const gearImage = id => '<img class="gear-art" alt="" loading="lazy" referrerpolicy="no-referrer" src="assets/gear/'+id+'.png">';
 
 
   const crest = '<svg class="crest" viewBox="0 0 26 22"><path d="M2 3l5 2 6-4 6 4 5-2-2 10c-1 5-5 8-9 9-4-1-8-4-9-9z" fill="#ffb21f" stroke="#7a3e00" stroke-width="1.6"/><path d="M7 7l12 9M19 7L7 16" stroke="#c2410c" stroke-width="2.6" stroke-linecap="round"/></svg>';
@@ -1167,8 +1167,8 @@
   async function init() {
     try {
       const [g, h] = await Promise.all([
-        fetch('data/game.json', { cache: 'no-cache' }).then(r => r.json()),
-        fetch('data/heroes.json', { cache: 'no-cache' }).then(r => r.json())
+        fetch('data/game.json?v=hero-assets-20261129', { cache: 'no-cache' }).then(r => r.json()),
+        fetch('data/heroes.json?v=hero-assets-20261129', { cache: 'no-cache' }).then(r => r.json())
       ]);
       GAME = g; BASE_HEROES = h.heroes;
     } catch (e) {
