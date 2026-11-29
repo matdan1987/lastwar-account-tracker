@@ -54,13 +54,21 @@
     const base=[1,1,5,10,20,30][stars];
     return base===30 && (h.rarity||c.rarity)==='UR' ? 30+Math.floor(Math.min(30,Math.max(0,N(h.ew)))/3) : base;
   }
-  function skillName(h,c={},i,game) {
+  function skillInfo(h,c={},i,game) {
+    const rarity=h.rarity||c.rarity;
     const fixed=i===skillCount(h,c)-1;
-    if(fixed) return (h.awakened===true || N(h.awaken)>0) ? 'Erwachte Fähigkeit' : (h.skillNames?.[i] || 'Expertenfähigkeit');
-    if(h.skillNames?.[i]) return h.skillNames[i];
-    if(i===0 && c.observedAutoSkill && (h.rarity||c.rarity)===c.observedAutoSkillRarity && (!c.observedAutoSkillEW || N(h.ew)>0)) return c.observedAutoSkill;
-    return game.hero.skillLabels[i];
+    const catalog=c.skillCatalog?.[rarity]||c.skillCatalog?.[c.rarity];
+    let name=catalog?.de?.[i], english=catalog?.en?.[i];
+    if(fixed && (h.awakened===true || N(h.awaken)>0) && c.awakenSkillName) {
+      name=c.awakenSkillName.de; english=c.awakenSkillName.en;
+    }
+    const upgrade=(c.weaponSkillNames||[]).filter(s=>s.slot===i && N(h.ew)>=s.level).sort((a,b)=>b.level-a.level)[0];
+    if(upgrade && rarity==='UR'){name=upgrade.de;english=upgrade.en;}
+    const observed=i===0 && rarity===c.observedAutoSkillRarity && name===c.observedAutoSkill;
+    const manual=typeof h.skillNames?.[i]==='string' && h.skillNames[i].trim();
+    return {name:manual||name||english||('Fähigkeit '+(i+1)),english:english||'',confirmed:!!(manual||observed),category:fixed?'Expertenfähigkeit':game.hero.skillLabels[i]};
   }
+  function skillName(h,c,i,game){return skillInfo(h,c,i,game).name;}
 
   function compute(state, catalogList, game) {
     const W = game.weights;
@@ -364,5 +372,5 @@
     return { mainType, list: out, formation: form };
   }
 
-  global.LWRecommend = { compute, formationInfo, effStars, mainTypeOf, known, skillCount, skillCap, skillName };
+  global.LWRecommend = { compute, formationInfo, effStars, mainTypeOf, known, skillCount, skillCap, skillName, skillInfo };
 })(window);

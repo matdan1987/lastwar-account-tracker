@@ -19,7 +19,45 @@
       "observedAutoSkill": "Energiebombardierung II",
       "observedAutoSkillRarity": "UR",
       "observedAutoSkillEW": true,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "UR": {
+          "de": [
+            "Energiebombardierung",
+            "Volle Bombardierung",
+            "Energieverbesserung",
+            "Supersinn"
+          ],
+          "en": [
+            "Energy Assault",
+            "Barrage Strike",
+            "Energy Boost",
+            "Super Sensing"
+          ]
+        }
+      },
+      "weaponSkillNames": [
+        {
+          "level": 1,
+          "slot": 0,
+          "de": "Energiebombardierung II",
+          "en": "Energy Assault II"
+        },
+        {
+          "level": 10,
+          "slot": 1,
+          "de": "Volle Bombardierung II",
+          "en": "Barrage Strike II"
+        }
+      ],
+      "awakenSkillName": {
+        "de": "Unbezahlbare Entschlossenheit",
+        "en": "Priceless Resolve"
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/kimberly"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "marshall",
@@ -37,7 +75,41 @@
       "observedAutoSkill": "Befehl: Konzentriertes Feuer",
       "observedAutoSkillRarity": "UR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "UR": {
+          "de": [
+            "Triade-Harmonie",
+            "Kommando-Strategie",
+            "Schnellstart",
+            "Supersinn"
+          ],
+          "en": [
+            "Triad Harmony",
+            "Command Strategy",
+            "Rapid Start",
+            "Super Sensing"
+          ]
+        }
+      },
+      "weaponSkillNames": [
+        {
+          "level": 1,
+          "slot": 0,
+          "de": "Befehl: Konzentriertes Feuer",
+          "en": "Command: Focus Fire"
+        },
+        {
+          "level": 10,
+          "slot": 1,
+          "de": "Befehl: Vollangriff",
+          "en": "Command: Full Assault"
+        }
+      ],
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/marshall"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "murphy",
@@ -56,7 +128,41 @@
       "observedAutoSkill": "Panzerbeschuss II",
       "observedAutoSkillRarity": "UR",
       "observedAutoSkillEW": true,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "UR": {
+          "de": [
+            "Panzerbeschuss",
+            "Unbezwingbarer Schild",
+            "Halten der Stellung",
+            "Supersinn"
+          ],
+          "en": [
+            "Cannon Fire",
+            "Ironclad Barrier",
+            "Stand Firm",
+            "Super Sensing"
+          ]
+        }
+      },
+      "weaponSkillNames": [
+        {
+          "level": 1,
+          "slot": 0,
+          "de": "Panzerbeschuss II",
+          "en": "Cannon Fire II"
+        },
+        {
+          "level": 10,
+          "slot": 1,
+          "de": "Unbezwingbarer Schild II",
+          "en": "Ironclad Barrier II"
+        }
+      ],
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/murphy"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "williams",
@@ -71,7 +177,27 @@
       "observedAutoSkill": "Schockgranate",
       "observedAutoSkillRarity": "UR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "UR": {
+          "de": [
+            "Schockgranate",
+            "Eiserner Wille",
+            "Allseitige Rüstung",
+            "Supersinn"
+          ],
+          "en": [
+            "Blast Shell",
+            "Iron Will",
+            "All-Around Armor",
+            "Super Sensing"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/williams"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "mason",
@@ -88,7 +214,41 @@
       "observedAutoSkill": "Rasender Beschuss",
       "observedAutoSkillRarity": "UR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "SSR": {
+          "de": [
+            "Schnelle Ladungen",
+            "Feuerregen",
+            "Zombie-Beseitigung",
+            "Spezialtaktik"
+          ],
+          "en": [
+            "Quick Reload",
+            "Fire Cover",
+            "Zombie Purge",
+            "Special Tactics"
+          ]
+        },
+        "UR": {
+          "de": [
+            "Rasender Beschuss",
+            "Feuerkraft-Überlastung",
+            "Zombie-Säuberung",
+            "Spezialtaktik"
+          ],
+          "en": [
+            "Rampage Shot",
+            "Firepower Overload",
+            "Zombie Cleaner",
+            "Special Tactics"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/mason"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "stetmann",
@@ -103,7 +263,27 @@
       "observedAutoSkill": "Kugelblitz",
       "observedAutoSkillRarity": "UR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "UR": {
+          "de": [
+            "Kugelblitz",
+            "Blitzansturm",
+            "Kritische Ladung",
+            "Supersinn"
+          ],
+          "en": [
+            "Orb Lightning",
+            "Lightning Rush",
+            "Critical Charge",
+            "Super Sensing"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/stetmann"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "violet",
@@ -120,7 +300,41 @@
       "observedAutoSkill": "Frostspray",
       "observedAutoSkillRarity": "UR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "SSR": {
+          "de": [
+            "Giftnebelspray",
+            "Giftgaskorrosion",
+            "Z-förmige Rüstung",
+            "Spezialtaktik"
+          ],
+          "en": [
+            "Poison Fog Spray",
+            "Poison Gas Corrosion",
+            "Z-Armor",
+            "Special Tactics"
+          ]
+        },
+        "UR": {
+          "de": [
+            "Frostspray",
+            "Frostkorrosion",
+            "Eisrüstung",
+            "Spezialtaktik"
+          ],
+          "en": [
+            "Frost Spray",
+            "Chill Corrosion",
+            "Ice Armor",
+            "Special Tactics"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/violet"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "monica",
@@ -135,7 +349,27 @@
       "observedAutoSkill": "Zwillingskanone",
       "observedAutoSkillRarity": "SSR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "SSR": {
+          "de": [
+            "Zwillingskanone",
+            "Schwachstellen-Scan",
+            "Schatzjägerin",
+            "Spezialtaktik"
+          ],
+          "en": [
+            "Dual Fire Cannon",
+            "Weak Spot Scan",
+            "Treasure Hunter",
+            "Special Tactics"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/monica"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "scarlett",
@@ -152,7 +386,41 @@
       "observedAutoSkill": "Infernoschlag",
       "observedAutoSkillRarity": "UR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "SSR": {
+          "de": [
+            "Flammenstoß",
+            "Bastionswache",
+            "T-5-Rüstung",
+            "Spezialtaktik"
+          ],
+          "en": [
+            "Flame Burst",
+            "Bastion Guard",
+            "T-5 Armor",
+            "Special Tactics"
+          ]
+        },
+        "UR": {
+          "de": [
+            "Infernoschlag",
+            "Flammenbarriere",
+            "Panzerhülle",
+            "Spezialtaktik"
+          ],
+          "en": [
+            "Inferno Strike",
+            "Flame Barrier",
+            "Armored Shell",
+            "Special Tactics"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/scarlett"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "richard",
@@ -167,7 +435,27 @@
       "observedAutoSkill": "Haubitze",
       "observedAutoSkillRarity": "SSR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "SSR": {
+          "de": [
+            "Haubitze",
+            "Mehrfachladung",
+            "Ballistischer Boost",
+            "Spezialtaktik"
+          ],
+          "en": [
+            "Howitzer",
+            "Multi-Load",
+            "Ballistic Boost",
+            "Special Tactics"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/richard"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "farhad",
@@ -182,7 +470,27 @@
       "observedAutoSkill": "Raketenbeschuss",
       "observedAutoSkillRarity": "SSR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "SSR": {
+          "de": [
+            "Raketenbeschuss",
+            "Raketensalve",
+            "Kalibrierung des Visiers",
+            "Spezialtaktik"
+          ],
+          "en": [
+            "Missile Strike",
+            "Missile Volley",
+            "Precision Aim",
+            "Special Tactics"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/farhad"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "gump",
@@ -197,7 +505,25 @@
       "observedAutoSkill": "Feuersturm",
       "observedAutoSkillRarity": "SR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "SR": {
+          "de": [
+            "Feuersturm",
+            "Flammenwerfer",
+            "Feldkampf"
+          ],
+          "en": [
+            "Flame Burst",
+            "Flame Boost",
+            "Field Combat"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/gump"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "loki",
@@ -212,7 +538,25 @@
       "observedAutoSkill": "Schrotflinte",
       "observedAutoSkillRarity": "SR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "SR": {
+          "de": [
+            "Schrotflinte",
+            "Traubenhagel",
+            "Feldkampf"
+          ],
+          "en": [
+            "Shotgun",
+            "Grapeshot Burst",
+            "Field Combat"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/loki"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "dva",
@@ -232,7 +576,45 @@
       "observedAutoSkill": "Hurrikan-Raketen II",
       "observedAutoSkillRarity": "UR",
       "observedAutoSkillEW": true,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "UR": {
+          "de": [
+            "Hurrikan-Raketen",
+            "Stahlsperrfeuer",
+            "Präzisionsverbesserung",
+            "Supersinn"
+          ],
+          "en": [
+            "Vortex Missile",
+            "Steel Barrage",
+            "Precision Upgrade",
+            "Super Sensing"
+          ]
+        }
+      },
+      "weaponSkillNames": [
+        {
+          "level": 1,
+          "slot": 0,
+          "de": "Hurrikan-Raketen II",
+          "en": "Vortex Missile II"
+        },
+        {
+          "level": 10,
+          "slot": 1,
+          "de": "Stahlsperrfeuer II",
+          "en": "Steel Barrage II"
+        }
+      ],
+      "awakenSkillName": {
+        "de": "Sternen-Ass",
+        "en": "Starred Ace"
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/dva"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "morrison",
@@ -247,7 +629,27 @@
       "observedAutoSkill": "Vollauto. MG",
       "observedAutoSkillRarity": "UR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "UR": {
+          "de": [
+            "Vollauto. MG",
+            "Panzerbrechender Schuss",
+            "Volle Feuerkraft",
+            "Supersinn"
+          ],
+          "en": [
+            "Full-Auto Machine Gun",
+            "Armor-Piercing Shot",
+            "Full Firepower",
+            "Super Sensing"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/morrison"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "carlie",
@@ -266,7 +668,41 @@
       "observedAutoSkill": "Doppel-Knall",
       "observedAutoSkillRarity": "UR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "UR": {
+          "de": [
+            "Doppel-Knall",
+            "Inferno-Flamme",
+            "Energie-Anpassung",
+            "Supersinn"
+          ],
+          "en": [
+            "Dual-string Rocket",
+            "Inferno Blaze",
+            "Energy Adaption",
+            "Super Sensing"
+          ]
+        }
+      },
+      "weaponSkillNames": [
+        {
+          "level": 1,
+          "slot": 2,
+          "de": "Energie-Anpassung II",
+          "en": "Energy Adaption II"
+        },
+        {
+          "level": 10,
+          "slot": 1,
+          "de": "Inferno-Flamme II",
+          "en": "Inferno Blaze II"
+        }
+      ],
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/carlie"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "lucius",
@@ -281,7 +717,27 @@
       "observedAutoSkill": "Blitz-Dreifachschlag",
       "observedAutoSkillRarity": "UR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "UR": {
+          "de": [
+            "Blitz-Dreifachschlag",
+            "Rittergeist",
+            "Silberrüstung",
+            "Supersinn"
+          ],
+          "en": [
+            "Lightning Triple Strike",
+            "Knight’s Spirit",
+            "Silver Armor",
+            "Super Sensing"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/lucius"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "schuyler",
@@ -296,7 +752,41 @@
       "observedAutoSkill": "Störstrahl",
       "observedAutoSkillRarity": "UR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "UR": {
+          "de": [
+            "Kraftsperrfeuer",
+            "Explosionsrausch",
+            "Antimaterie-Rüstung",
+            "Supersinn"
+          ],
+          "en": [
+            "Power Barrage",
+            "Blast Frenzy",
+            "Antimatter Armor",
+            "Super Sensing"
+          ]
+        }
+      },
+      "weaponSkillNames": [
+        {
+          "level": 1,
+          "slot": 0,
+          "de": "Störstrahl",
+          "en": "Disruptive Beam"
+        },
+        {
+          "level": 10,
+          "slot": 1,
+          "de": "Plasmaexplosion",
+          "en": "Plasma Blast"
+        }
+      ],
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/schuyler"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "sarah",
@@ -313,7 +803,41 @@
       "observedAutoSkill": "Verhandlung mit Feuerkraft",
       "observedAutoSkillRarity": "SSR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "SSR": {
+          "de": [
+            "Verhandlung mit Feuerkraft",
+            "MG-Symphonie",
+            "Besondere Panzerung",
+            "Spezialtaktik"
+          ],
+          "en": [
+            "Gunfire Negotiation",
+            "MG Symphony",
+            "Special Armor",
+            "Special Tactics"
+          ]
+        },
+        "UR": {
+          "de": [
+            "Phantomschuss",
+            "Luftraumüberlegenheit",
+            "Falkenschlag",
+            "Spezialtaktik"
+          ],
+          "en": [
+            "Phantom Shot",
+            "Airspace Supremacy",
+            "Falcon Strike",
+            "Special Tactics"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/sarah"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "cage",
@@ -328,7 +852,27 @@
       "observedAutoSkill": "Energiegeschoss",
       "observedAutoSkillRarity": "SSR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "SSR": {
+          "de": [
+            "Energiegeschoss",
+            "Verteidigungsbonus",
+            "Z-Rüstung",
+            "Spezialtaktik"
+          ],
+          "en": [
+            "Energy Bullet",
+            "Defense Boost",
+            "Z-Armor",
+            "Special Tactics"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/cage"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "maxwell",
@@ -343,7 +887,27 @@
       "observedAutoSkill": "Raketenbeschuss",
       "observedAutoSkillRarity": "SSR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "SSR": {
+          "de": [
+            "Raketenbeschuss",
+            "Zerstörerische Feuerkraft",
+            "Zombie-Killer",
+            "Spezialtaktik"
+          ],
+          "en": [
+            "Missile Strike",
+            "Destructive Firepower",
+            "Zombie Killer",
+            "Special Tactics"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/maxwell"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "ambolt",
@@ -358,7 +922,25 @@
       "observedAutoSkill": "Raketenangriffe",
       "observedAutoSkillRarity": "SR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "SR": {
+          "de": [
+            "Raketenangriffe",
+            "Raketensperrfeuer",
+            "Feldkampf"
+          ],
+          "en": [
+            "Missile Strikes",
+            "Missile Barrage",
+            "Field Combat"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/ambolt"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "tesla",
@@ -378,7 +960,45 @@
       "observedAutoSkill": "Kettenblitz II",
       "observedAutoSkillRarity": "UR",
       "observedAutoSkillEW": true,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "UR": {
+          "de": [
+            "Kettenblitz",
+            "Stromnetz-Sperre",
+            "Elektrischer Kraftschub",
+            "Supersinn"
+          ],
+          "en": [
+            "Lightning Chain",
+            "Electric Grid Lockdown",
+            "Electric Power Boost",
+            "Super Sensing"
+          ]
+        }
+      },
+      "weaponSkillNames": [
+        {
+          "level": 1,
+          "slot": 0,
+          "de": "Kettenblitz II",
+          "en": "Lightning Chain II"
+        },
+        {
+          "level": 10,
+          "slot": 1,
+          "de": "Stromnetz-Sperre II",
+          "en": "Electric Grid Lockdown II"
+        }
+      ],
+      "awakenSkillName": {
+        "de": "Wirbelresonanz",
+        "en": "Vortex Resonance"
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/tesla"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "fiona",
@@ -393,7 +1013,41 @@
       "observedAutoSkill": "Doppelkuss",
       "observedAutoSkillRarity": "UR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "UR": {
+          "de": [
+            "Doppelkuss",
+            "Atomexplosion",
+            "Ballistik-Schub",
+            "Supersinn"
+          ],
+          "en": [
+            "Double Trajectory",
+            "Atomic Blast",
+            "Ballistic Boost",
+            "Super Sensing"
+          ]
+        }
+      },
+      "weaponSkillNames": [
+        {
+          "level": 1,
+          "slot": 0,
+          "de": "Doppelkuss II",
+          "en": "Double Trajectory II"
+        },
+        {
+          "level": 10,
+          "slot": 1,
+          "de": "Atomexplosion II",
+          "en": "Atomic Blast II"
+        }
+      ],
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/fiona"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "swift",
@@ -411,7 +1065,41 @@
       "observedAutoSkill": "Präzisionsschlag II",
       "observedAutoSkillRarity": "UR",
       "observedAutoSkillEW": true,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "UR": {
+          "de": [
+            "Präzisionsschlag",
+            "Schwachstellen-Zielerfassung",
+            "Präzise Lenkung",
+            "Supersinn"
+          ],
+          "en": [
+            "Targeted Strike",
+            "Weakness Targeting",
+            "Precise Guidance",
+            "Super Sensing"
+          ]
+        }
+      },
+      "weaponSkillNames": [
+        {
+          "level": 1,
+          "slot": 0,
+          "de": "Präzisionsschlag II",
+          "en": "Targeted Strike II"
+        },
+        {
+          "level": 10,
+          "slot": 1,
+          "de": "Schwachstellen-Zielerfassung II",
+          "en": "Weakness Targeting II"
+        }
+      ],
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/swift"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "adam",
@@ -426,7 +1114,27 @@
       "observedAutoSkill": "MK43-MG",
       "observedAutoSkillRarity": "UR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "UR": {
+          "de": [
+            "MK43-MG",
+            "Gegenverteidigung",
+            "Stachelrüstung",
+            "Supersinn"
+          ],
+          "en": [
+            "MK43 Vehicle-Mounted Machine Gun",
+            "Counter Defense",
+            "Spike Armor",
+            "Super Sensing"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/adam"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "mcgregor",
@@ -442,7 +1150,41 @@
       "observedAutoSkill": "Unerbittlicher Angriff",
       "observedAutoSkillRarity": "UR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "UR": {
+          "de": [
+            "Vorwärtsansturm",
+            "Unbeugsames Herz",
+            "HP-Schub",
+            "Supersinn"
+          ],
+          "en": [
+            "Forward Rush",
+            "Unyielding Heart",
+            "HP Boost",
+            "Super Sensing"
+          ]
+        }
+      },
+      "weaponSkillNames": [
+        {
+          "level": 1,
+          "slot": 0,
+          "de": "Unerbittlicher Angriff",
+          "en": "Relentless Assault"
+        },
+        {
+          "level": 10,
+          "slot": 1,
+          "de": "Unbezwingbare Kraft",
+          "en": "Indomitable Force"
+        }
+      ],
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/mcgregor"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "elsa",
@@ -457,7 +1199,27 @@
       "observedAutoSkill": "Gefrier-Rakete",
       "observedAutoSkillRarity": "SSR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "SSR": {
+          "de": [
+            "Gefrier-Rakete",
+            "Verstärkte Rüstung",
+            "Besondere Panzerung",
+            "Spezialtaktik"
+          ],
+          "en": [
+            "Icicle Strike",
+            "Armor Boost",
+            "Special Armor",
+            "Special Tactics"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/elsa"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "venom",
@@ -474,7 +1236,41 @@
       "observedAutoSkill": "Energiegeschoss",
       "observedAutoSkillRarity": "SSR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "SSR": {
+          "de": [
+            "Energiegeschoss",
+            "Energieausgießung",
+            "Kern-Übertaktung",
+            "Spezialtaktik"
+          ],
+          "en": [
+            "Energy Bullet",
+            "Energy Overload",
+            "Core Surge",
+            "Special Tactics"
+          ]
+        },
+        "UR": {
+          "de": [
+            "Korrosiver Schuss",
+            "Korrosives Sperrfeuer",
+            "Beförderungssynergie",
+            "Spezialtaktik"
+          ],
+          "en": [
+            "Corrosive Shot",
+            "Corrosive Barrage",
+            "Promotion Synergy",
+            "Special Tactics"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/venom"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "blaz",
@@ -490,7 +1286,41 @@
       "observedAutoSkill": "Raketenstreuung",
       "observedAutoSkillRarity": "SSR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "SSR": {
+          "de": [
+            "Raketenstreuung",
+            "Intensiver Bombenangriff",
+            "Zombie-Killer",
+            "Spezialtaktik"
+          ],
+          "en": [
+            "Rocket Spread",
+            "Intense Bombing",
+            "Zombie Killer",
+            "Special Tactics"
+          ]
+        },
+        "UR": {
+          "de": [
+            "Raketenexplosion",
+            "Zorn der Ahnen",
+            "Beförderungssynergie",
+            "Spezialtaktik"
+          ],
+          "en": [
+            "Rocket Blast",
+            "Ancestral Wrath",
+            "Promotion Synergy",
+            "Special Tactics"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/braz"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     },
     {
       "id": "kane",
@@ -505,7 +1335,25 @@
       "observedAutoSkill": "Sprenggranate",
       "observedAutoSkillRarity": "SR",
       "observedAutoSkillEW": false,
-      "skillNameSource": "Original-Screenshot, 29.11.2026"
+      "skillNameSource": "Original-Screenshot, 29.11.2026",
+      "skillCatalog": {
+        "SR": {
+          "de": [
+            "Sprenggranate",
+            "Granatensperrfeuer",
+            "Feldkampf"
+          ],
+          "en": [
+            "Blasting Grenade",
+            "Grenade Barrage",
+            "Field Combat"
+          ]
+        }
+      },
+      "skillSources": [
+        "https://lastwarsurvival.com/heroes/kane"
+      ],
+      "skillLocalizationNote": "Deutsche Namen aus Spielscreenshots oder redaktionellen Übersetzungen; nicht alle sind als deutsche Originalbezeichnung verifiziert."
     }
   ]
 }

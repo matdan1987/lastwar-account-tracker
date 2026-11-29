@@ -557,15 +557,15 @@
         const cap = LWRecommend.skillCap(h,c,i);
         const v = fixed ? (cap ? 1 : 0) : h.skills[i];
         const max = cap>0 && known(v) && num(v)>=cap;
-        const name = LWRecommend.skillName(h,c,i,GAME);
-        const confirmed = !!h.skillNames?.[i] || (i===0 && name===c.observedAutoSkill);
+        const info=LWRecommend.skillInfo(h,c,i,GAME);
+        const name=info.name, confirmed=info.confirmed;
         return `<div class="skill">
           <div class="skill-ic ${max ? 'max' : ''}">${(fixed && (h.awakened===true || num(h.awaken)>0) ? '✦' : uiIcon('skill-'+id+'-'+(i+1),'skill-original')) || i+1}</div>
           <div>
-            <div class="sn">${esc(name)} <span class="sl">${cap ? (max ? 'Max · ' : '')+'Lv.'+(known(v)?num(v):'?')+'/'+cap : 'Gesperrt'}</span></div>
+            <div class="sn" title="${esc(info.english)}">${esc(name)} <span class="sl">${cap ? (max ? 'Max · ' : '')+'Lv.'+(known(v)?num(v):'?')+'/'+cap : 'Gesperrt'}</span></div>
             ${fixed ? '<small class="note">'+(cap?'Festes Level 1 · keine Fähigkeitsmedaillen':'Freischaltung: 4 Sterne und Heldenlevel 31')+'</small>' : numInput(`${base}.skills.${i}`,v,{min:1,max:cap,rerender:'hero',placeholder:'Level'})}
             ${!fixed && known(v) && num(v)>cap ? '<small class="note">Gespeicherter Wert liegt über dem aktuellen Limit. Bitte prüfen.</small>' : ''}
-            <details><summary class="note">${confirmed?'Originalname':'Name noch nicht im Spiel bestätigt'} · bearbeiten</summary>${textInput(`${base}.skillNames.${i}`,h.skillNames?.[i] || (confirmed?name:''))}</details>
+            <small class="note">${esc(info.category)}</small><details><summary class="note">${confirmed?'Name bearbeiten':'Namensquelle / bearbeiten'}</summary><small class="note">${esc(info.english)}${confirmed?'':' · Deutsche Bezeichnung nicht im Spiel verifiziert'}</small>${textInput(`${base}.skillNames.${i}`,h.skillNames?.[i] || name)}</details>
           </div>
         </div>`;
       }).join('') + '<div class="btn-row"><button class="btn green" data-action="skillsmax">Alle Medaillen-Fähigkeiten auf aktuelles Max</button></div><p class="note">Grenzen richten sich nach Sternenrang und exklusiver Waffe. Expertenfähigkeit ist nicht mit Medaillen steigerbar.</p>';
@@ -1255,8 +1255,8 @@
   async function init() {
     try {
       const [g, h] = await Promise.all([
-        fetch('data/game-20261129-r9.json', { cache: 'no-cache' }).then(r => r.json()),
-        fetch('data/heroes-20261129-r9.json', { cache: 'no-cache' }).then(r => r.json())
+        fetch('data/game-20261129-r10.json', { cache: 'no-cache' }).then(r => r.json()),
+        fetch('data/heroes-20261129-r10.json', { cache: 'no-cache' }).then(r => r.json())
       ]);
       GAME = g; BASE_HEROES = h.heroes;
     } catch (e) {
