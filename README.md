@@ -1,0 +1,56 @@
+# Last War Account-Tracker
+
+Persönlicher Account-Tracker für **Last War: Survival** – als statische Web-App auf GitHub Pages.
+
+Erfasse alles, was dein Account hat, und lass dir sagen, worauf du als Nächstes den **Main-Fokus** legen solltest.
+
+## Was kann die App?
+
+| Bereich | Erfasst |
+|---|---|
+| **Helden** | Besitz, Seltenheit, Level, Sterne + Zwischenstufe, 4 Skills, Exklusivwaffe, Erwachen, Kampfkraft, Notiz |
+| **Ausrüstung** | Pro Held 4 Slots (Kanone, Datenchip, Panzerung, Radar) mit Seltenheit, Level und Sternen |
+| **Squads** | 4 Squads à 5 Helden, Kampfkraft, Formationsbonus-Anzeige |
+| **Drohne** | Level, Kampffortschritt, 6 Komponenten, Skill-Chip-Sets für Panzer/Flugzeug/Rakete |
+| **Overlord-Gorilla** | Bindungsrang, Spezialtraining (3 Zweige), Beförderung, Skills, Einsatz-Squad |
+| **Ressourcen** | Splitter, Medaillen, Blaupausen, Drohnenteile, Gorilla-Material … |
+| **Eigene Ziele** | Freie Bereiche (Forschung, Dekorationen, Gebäude …) mit Ist/Ziel |
+| **Verlauf** | Kampfkraft-Snapshots mit Kurve |
+
+### Fokus-Empfehlungen
+
+Die Startseite berechnet aus deinen Daten eine priorisierte Liste – z. B.:
+
+- Squad 1 auf reine Formation umstellen (+20 % Bonus)
+- Held X fürs Erwachen vorbereiten (5 ★ + Exklusivwaffe Lv. 20)
+- Ausrüstung nach Rollen-Priorität ausbauen bzw. befördern, wenn die Blaupausen reichen
+- Drohnen-Komponenten ausgleichen, nächstes Chip-Set freischalten
+- Gorilla-Training bis zur Einsatzbereitschaft
+
+Alle Regeln und Gewichte stehen in [`data/game.json`](data/game.json) und lassen sich anpassen.
+Der Heldenkatalog liegt in [`data/heroes.json`](data/heroes.json) – neue Helden können auch direkt in der App angelegt werden.
+
+## Daten & Datenschutz
+
+- Keine Datenbank, kein Server: alles wird im **localStorage** deines Browsers gespeichert.
+- **Export/Import als JSON** unter „Mehr → Daten“ – so überträgst du deinen Stand zwischen Handy und PC oder sicherst ihn.
+- **Demo-Daten** (frei erfunden) zum Ausprobieren.
+
+## Tech
+
+Reines HTML, CSS und Vanilla JavaScript, Daten als JSON. Kein Build-Schritt.
+
+```
+index.html
+css/style.css
+js/app.js          # UI, Speicherung, Export/Import
+js/recommend.js    # Empfehlungs-Engine
+data/heroes.json   # Heldenkatalog
+data/game.json     # Spielregeln, Gewichte, Material
+```
+
+Lokal testen: `python3 -m http.server` im Projektordner, dann http://localhost:8000 öffnen.
+
+---
+
+Inoffizielles Fan-Projekt, nicht mit dem Entwickler von Last War: Survival verbunden.
