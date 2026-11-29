@@ -191,8 +191,8 @@
       try {
         const r = await cloud.auth.signUp({email:email.value.trim(),password:pw.value, options:{emailRedirectTo:location.origin+location.pathname}});
         if(r.error) throw r.error;
-        status('Bitte E-Mail bestätigen und anschließend anmelden.');
-        if(r.data.session) location.reload();
+        if(r.data.session) { status('Registrierung erfolgreich. Du bist angemeldet.'); location.reload(); }
+        else status('Registrierung abgeschlossen. Bitte mit E-Mail und Passwort anmelden.');
       } catch(e) { status(e.message); }
     });
     $('#cloudRetry').addEventListener('click',() => { flush(); syncCloud(); });
