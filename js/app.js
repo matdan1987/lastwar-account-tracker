@@ -67,6 +67,16 @@
   function bust(letter) {
     return `<svg viewBox="0 0 100 110" preserveAspectRatio="xMidYMax meet"><circle cx="50" cy="38" r="22" fill="rgba(255,255,255,.28)"/><path d="M8 110c2-28 20-44 42-44s40 16 42 44z" fill="rgba(255,255,255,.28)"/><text x="50" y="100" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="30" fill="#fff" stroke="#10142a" stroke-width="3" paint-order="stroke">${esc(letter)}</text></svg>`;
   }
+  // ---------------------------------------------------------------- eigene Heldenbilder (nur lokal im Browser)
+  const IMG_KEY = 'lwat.images.v1';
+  let images = {};
+  function loadImages() { try { images = JSON.parse(localStorage.getItem(IMG_KEY) || '{}') || {}; } catch (e) { images = {}; } }
+  function saveImages() {
+    try { localStorage.setItem(IMG_KEY, JSON.stringify(images)); return true; }
+    catch (e) { toast('Speicher voll – Bild nicht gespeichert'); return false; }
+  }
+  const pic = id => (images[id] ? `<img class="pic" src="${images[id]}" alt="">` : '');
+
   const crest = '<svg class="crest" viewBox="0 0 26 22"><path d="M2 3l5 2 6-4 6 4 5-2-2 10c-1 5-5 8-9 9-4-1-8-4-9-9z" fill="#ffb21f" stroke="#7a3e00" stroke-width="1.6"/><path d="M7 7l12 9M19 7L7 16" stroke="#c2410c" stroke-width="2.6" stroke-linecap="round"/></svg>';
 
   // ---------------------------------------------------------------- catalog & state
@@ -316,8 +326,8 @@
     const rar = h.rarity || c.rarity;
     const sq = squadOf(c.id);
     return `
-      <button class="hero-card rar-${esc(rar)} ${owned ? '' : 'unowned'}" data-action="hero" data-id="${esc(c.id)}" aria-label="${esc(c.name)}">
-        <span class="bust">${bust('')}</span>
+      <button class="hero-card rar-${esc(rar)} ${owned ? '' : 'unowned'} ${images[c.id] ? 'has-pic' : ''}" data-action="hero" data-id="${esc(c.id)}" aria-label="${esc(c.name)}">
+        ${images[c.id] ? pic(c.id) : `<span class="bust">${bust('')}</span>`}
         <span class="role-ic" title="${esc(GAME.roles[c.role])}">${roleIcon(c.role)}</span>
         ${owned && sq >= 0 ? `<span class="squad-no">${sq + 1}</span>` : ''}
         <span class="name">${esc(c.name)}</span>
@@ -433,7 +443,10 @@
     return `
       <button class="sheet-close" data-action="close" aria-label="Schließen">✕</button>
       <div class="hero-head">
-        <div class="hero-portrait rar-${esc(rar)}">${bust(c.name.charAt(0))}</div>
+        <div>
+          <button class="hero-portrait rar-${esc(rar)} ${images[id] ? 'has-pic' : ''}" data-action="pickimg" aria-label="Bild wählen">${images[id] ? pic(id) : bust(c.name.charAt(0))}${images[id] ? '' : '<span class="pic-hint">+ Bild</span>'}</button>
+          ${images[id] ? `<div class="pic-btns"><button class="btn small" data-action="pickimg">Ändern</button><button class="btn small grey" data-action="delimg">Entfernen</button></div>` : ''}
+        </div>
         <div class="hero-meta">
           <div class="ics"><span class="rar-logo ${esc(rar)}">${esc(rar)}</span>${typeIcon(c.type, hasEw)}${roleIcon(c.role)}</div>
           <div class="sub">${esc(GAME.roles[c.role])}</div>
@@ -655,6 +668,67 @@
     if (sheetOnClose) { const f = sheetOnClose; sheetOnClose = null; f(); }
   }
 
+  // ---------------------------------------------------------------- Zuschneiden (3:4 wie die Heldenkarten)
+  const crop = { img: null, x: 0, y: 0, s: 1, min: 1, W: 270, H: 360, drag: null };
+  function openCropper(file) {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      crop.img = img;
+      crop.min = Math.max(crop.W / img.naturalWidth, crop.H / img.naturalHeight);
+      crop.s = crop.min; crop.x = (crop.W - img.naturalWidth * crop.s) / 2; crop.y = (crop.H - img.naturalHeight * crop.s) / 2;
+      const el = $('#cropper');
+      el.innerHTML = `
+        <div class="crop-box">
+          <h3 class="center">Porträt zuschneiden</h3>
+          <p class="center small" style="margin:4px 0 10px">Bild ziehen zum Verschieben, Regler zum Zoomen.</p>
+          <div class="crop-stage" id="cropStage"><img id="cropImg" src="${url}" alt="" draggable="false"></div>
+          <input type="range" id="cropZoom" min="1" max="8" step="0.01" value="1" aria-label="Zoom">
+          <div class="btn-row"><button class="btn grey" data-action="cropcancel">Abbrechen</button><button class="btn green" data-action="cropok">Übernehmen</button></div>
+        </div>`;
+      el.hidden = false;
+      drawCrop();
+      const st = $('#cropStage');
+      st.addEventListener('pointerdown', ev => { crop.drag = { px: ev.clientX, py: ev.clientY, x: crop.x, y: crop.y }; st.setPointerCapture(ev.pointerId); });
+      st.addEventListener('pointermove', ev => {
+        if (!crop.drag) return;
+        crop.x = crop.drag.x + (ev.clientX - crop.drag.px); crop.y = crop.drag.y + (ev.clientY - crop.drag.py); drawCrop();
+      });
+      const end = () => { crop.drag = null; };
+      st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
+      $('#cropZoom').addEventListener('input', ev => {
+        const cx = crop.W / 2, cy = crop.H / 2;
+        const ns = crop.min * Number(ev.target.value);
+        crop.x = cx - (cx - crop.x) * ns / crop.s; crop.y = cy - (cy - crop.y) * ns / crop.s; crop.s = ns; drawCrop();
+      });
+    };
+    img.onerror = () => toast('Bild konnte nicht geladen werden');
+    img.src = url;
+  }
+  function drawCrop() {
+    const w = crop.img.naturalWidth * crop.s, h = crop.img.naturalHeight * crop.s;
+    crop.x = Math.min(0, Math.max(crop.W - w, crop.x));
+    crop.y = Math.min(0, Math.max(crop.H - h, crop.y));
+    const im = $('#cropImg');
+    im.style.width = w + 'px'; im.style.height = h + 'px';
+    im.style.transform = `translate(${crop.x}px, ${crop.y}px)`;
+  }
+  function applyCrop() {
+    if (!crop.img || !openHeroId) return closeCropper();
+    const OW = 300, OH = 400, k = OW / crop.W;
+    const cv = document.createElement('canvas'); cv.width = OW; cv.height = OH;
+    const ctx = cv.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(crop.img, crop.x * k, crop.y * k, crop.img.naturalWidth * crop.s * k, crop.img.naturalHeight * crop.s * k);
+    images[openHeroId] = cv.toDataURL('image/jpeg', 0.82);
+    if (saveImages()) toast('Bild gespeichert (nur auf diesem Gerät)');
+    closeCropper(); refreshHeroSheet();
+  }
+  function closeCropper() {
+    const im = $('#cropImg'); if (im) URL.revokeObjectURL(im.src);
+    $('#cropper').hidden = true; $('#cropper').innerHTML = ''; crop.img = null;
+  }
+
   // ---------------------------------------------------------------- actions
   function goTo(go) {
     if (!go) return;
@@ -674,7 +748,7 @@
     toast(idx >= 0 ? 'Heutiger Stand aktualisiert' : 'Stand gespeichert');
   }
   function exportJson() {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(Object.assign({}, state, { images }), null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `lastwar-tracker-${new Date().toISOString().slice(0, 10)}.json`;
@@ -688,6 +762,8 @@
       try {
         const data = JSON.parse(r.result);
         if (!data || typeof data !== 'object' || !data.heroes) throw new Error('kein Tracker-Export');
+        if (data.images && typeof data.images === 'object') { images = Object.assign(images, data.images); saveImages(); }
+        delete data.images;
         state = normalize(data);
         save(true); showTab('overview'); toast('Import erfolgreich');
       } catch (e) { toast('Import fehlgeschlagen: ' + e.message); }
@@ -774,6 +850,10 @@
         save(); refreshHeroSheet();
         break;
       }
+      case 'pickimg': $('#imgFile').click(); break;
+      case 'delimg': if (openHeroId && window.confirm('Bild dieses Helden entfernen?')) { delete images[openHeroId]; saveImages(); refreshHeroSheet(); } break;
+      case 'cropcancel': closeCropper(); break;
+      case 'cropok': applyCrop(); break;
       case 'skillsmax':
         if (openHeroId) { ensureHero(openHeroId).skills = Array(GAME.hero.skillCount).fill(GAME.hero.maxSkill); save(); refreshHeroSheet(); }
         break;
@@ -784,7 +864,7 @@
         if (confirmReplace()) { state = normalize(demoState()); save(true); showTab('overview'); toast('Demo-Daten geladen (erfundene Werte)'); }
         break;
       case 'reset':
-        if (window.confirm('Wirklich alle Daten in diesem Browser löschen? Vorher exportieren!')) { state = defaultState(); save(true); showTab('overview'); toast('Alles gelöscht'); }
+        if (window.confirm('Wirklich alle Daten in diesem Browser löschen? Vorher exportieren!')) { state = defaultState(); images = {}; saveImages(); save(true); showTab('overview'); toast('Alles gelöscht'); }
         break;
       case 'addcustom': state.custom.push({ name: '', value: '', target: '', note: '', priority: false }); save(); render('more'); break;
       case 'delcustom': state.custom.splice(Number(b.dataset.i), 1); save(); render('more'); break;
@@ -826,6 +906,8 @@
       return;
     }
     load();
+    loadImages();
+    $('#imgFile').addEventListener('change', e => { if (e.target.files[0]) openCropper(e.target.files[0]); e.target.value = ''; });
     document.addEventListener('input', onInput);
     document.addEventListener('change', onInput);
     document.addEventListener('click', onClick);

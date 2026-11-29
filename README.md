@@ -32,6 +32,10 @@ Unbekannte Werte darfst du leer lassen – sie werden übersprungen statt als 0 
 Alle Regeln und Gewichte stehen in [`data/game.json`](data/game.json) und lassen sich anpassen.
 Der Heldenkatalog liegt in [`data/heroes.json`](data/heroes.json) – neue Helden können auch direkt in der App angelegt werden.
 
+## Eigene Heldenbilder
+
+Im Helden-Detail aufs Porträt tippen, einen eigenen Screenshot wählen und zuschneiden. Bilder werden **nur lokal im Browser** gespeichert (und beim Export mitgenommen) – sie landen nie im Repository.
+
 ## Daten & Datenschutz
 
 - Keine Datenbank, kein Server: alles wird im **localStorage** deines Browsers gespeichert.
