@@ -31,6 +31,18 @@
     <div class="ticker"><div class="ticker-inner" id="ticker">Willkommen, Commander!</div></div>
   </header>
 
+  <section class="cloud-bar" aria-label="Cloud-Account" style="padding:8px 12px;background:#252b41">
+    <div id="cloudStatus" role="status" style="font-size:13px">Cloud wird geprüft …</div>
+    <form id="cloudForm" style="display:flex;flex-wrap:wrap;gap:6px" autocomplete="on">
+      <input id="cloudEmail" type="email" placeholder="E-Mail" aria-label="E-Mail" autocomplete="email" required style="min-width:120px;flex:1;background:#38476e;border:1px solid #7790b9;padding:5px">
+      <input id="cloudPassword" type="password" placeholder="Passwort" aria-label="Passwort" autocomplete="current-password" required style="min-width:100px;flex:1;background:#38476e;border:1px solid #7790b9;padding:5px">
+      <button class="btn small" type="submit">Anmelden</button>
+      <button class="btn small grey" type="button" id="cloudRegister">Registrieren</button>
+    </form>
+    <button class="btn small" id="cloudRetry" type="button" hidden>Erneut speichern</button>
+    <button class="btn small grey" id="cloudLogout" type="button" hidden>Abmelden</button>
+  </section>
+  <style>#cloudForm[hidden],#cloudRetry[hidden],#cloudLogout[hidden]{display:none!important}</style>
   <main id="app">
     <section class="view" data-view="overview"></section>
     <section class="view" data-view="heroes"></section>
@@ -60,6 +72,7 @@
   <span id="saveState" hidden></span>
 
   <script src="js/recommend.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
