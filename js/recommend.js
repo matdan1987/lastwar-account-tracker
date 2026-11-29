@@ -44,6 +44,24 @@
 
   function hasEw(h) { return !!h.ewOwned || N(h.ew) > 0; }
 
+  // Skill rules: medal skills vs fixed expertise, including SR's shorter skill list.
+  function skillCount(h,c={}) { return (h.rarity || c.rarity)==='SR' ? 3 : 4; }
+  function skillCap(h,c={},i) {
+    const count=skillCount(h,c);
+    if(i<0 || i>=count) return 0;
+    const stars=Math.max(0,Math.min(5,Math.floor(N(h.stars))));
+    if(i===count-1) return stars>=4 && N(h.level)>=31 ? 1 : 0;
+    const base=[1,1,5,10,20,30][stars];
+    return base===30 && (h.rarity||c.rarity)==='UR' ? 30+Math.floor(Math.min(30,Math.max(0,N(h.ew)))/3) : base;
+  }
+  function skillName(h,c={},i,game) {
+    const fixed=i===skillCount(h,c)-1;
+    if(fixed) return (h.awakened===true || N(h.awaken)>0) ? 'Erwachte Fähigkeit' : (h.skillNames?.[i] || 'Expertenfähigkeit');
+    if(h.skillNames?.[i]) return h.skillNames[i];
+    if(i===0 && c.observedAutoSkill && (h.rarity||c.rarity)===c.observedAutoSkillRarity && (!c.observedAutoSkillEW || N(h.ew)>0)) return c.observedAutoSkill;
+    return game.hero.skillLabels[i];
+  }
+
   function compute(state, catalogList, game) {
     const W = game.weights;
     const cat = {};
@@ -175,15 +193,15 @@
       let worst = null;
       squad1.forEach(id => {
         (H(id).skills || []).forEach((v, idx) => {
-          if (!known(v)) return;
-          const min = N(v);
+          if (!known(v) || idx >= skillCount(H(id),cat[id])-1) return;
+          const min = N(v), cap=skillCap(H(id),cat[id],idx);
           const val = min - tierScore(id) * 2;
-          if (min < game.hero.maxSkill && (!worst || val < worst.val)) worst = { id, min, idx, val };
+          if (min < cap && (!worst || val < worst.val)) worst = { id, min, idx, val, cap };
         });
       });
       if (worst) {
         push({ cat: 'Fähigkeiten', score: W.heroSkills + Math.max(0, 20 - worst.min) / 2, go: { hero: worst.id, tab: 'skills' },
-          title: `${game.hero.skillLabels[worst.idx]} von ${cat[worst.id].name} steigern (Lv. ${worst.min}/${game.hero.maxSkill})`,
+          title: `${skillName(H(worst.id),cat[worst.id],worst.idx,game)} von ${cat[worst.id].name} steigern (Lv. ${worst.min}/${worst.cap})`,
           why: 'Niedrigste Fähigkeit eines Kernhelden.' + (N(R.skillMedals) ? ` ${fmt(R.skillMedals)} Fähigkeitsmedaillen liegen bereit.` : ''),
           step: 'Medaillen hier investieren statt auf Bank-Helden.' });
       }
@@ -346,5 +364,5 @@
     return { mainType, list: out, formation: form };
   }
 
-  global.LWRecommend = { compute, formationInfo, effStars, mainTypeOf, known };
+  global.LWRecommend = { compute, formationInfo, effStars, mainTypeOf, known, skillCount, skillCap, skillName };
 })(window);

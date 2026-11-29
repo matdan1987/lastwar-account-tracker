@@ -15,7 +15,11 @@
       "standardPortrait": "assets/heroes/kimberly-standard.webp",
       "exclusivePortrait": "assets/heroes/kimberly-ew30.webp",
       "exclusivePortraitLevel": 30,
-      "awakenedPortrait": "assets/heroes/kimberly-awakened.webp"
+      "awakenedPortrait": "assets/heroes/kimberly-awakened.webp",
+      "observedAutoSkill": "Energiebombardierung II",
+      "observedAutoSkillRarity": "UR",
+      "observedAutoSkillEW": true,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "marshall",
@@ -29,7 +33,11 @@
       "portrait": "assets/heroes/marshall.webp",
       "standardPortrait": "assets/heroes/marshall-standard.webp",
       "exclusivePortrait": "assets/heroes/marshall-ew30.webp",
-      "exclusivePortraitLevel": 30
+      "exclusivePortraitLevel": 30,
+      "observedAutoSkill": "Befehl: Konzentriertes Feuer",
+      "observedAutoSkillRarity": "UR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "murphy",
@@ -44,7 +52,11 @@
       "awakenSeason": 7,
       "standardPortrait": "assets/heroes/murphy-standard.webp",
       "exclusivePortrait": "assets/heroes/murphy-ew30.webp",
-      "exclusivePortraitLevel": 30
+      "exclusivePortraitLevel": 30,
+      "observedAutoSkill": "Panzerbeschuss II",
+      "observedAutoSkillRarity": "UR",
+      "observedAutoSkillEW": true,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "williams",
@@ -55,7 +67,11 @@
       "tier": "S",
       "ew": true,
       "awaken": false,
-      "portrait": "assets/heroes/williams.webp"
+      "portrait": "assets/heroes/williams.webp",
+      "observedAutoSkill": "Schockgranate",
+      "observedAutoSkillRarity": "UR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "mason",
@@ -68,7 +84,11 @@
       "awaken": false,
       "portrait": "assets/heroes/mason.webp",
       "promotedPortrait": "assets/heroes/mason-ur.webp",
-      "promotionSeason": 1
+      "promotionSeason": 1,
+      "observedAutoSkill": "Rasender Beschuss",
+      "observedAutoSkillRarity": "UR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "stetmann",
@@ -79,7 +99,11 @@
       "tier": "A",
       "ew": true,
       "awaken": false,
-      "portrait": "assets/heroes/stetmann.webp"
+      "portrait": "assets/heroes/stetmann.webp",
+      "observedAutoSkill": "Kugelblitz",
+      "observedAutoSkillRarity": "UR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "violet",
@@ -92,7 +116,11 @@
       "awaken": false,
       "portrait": "assets/heroes/violet.webp",
       "promotedPortrait": "assets/heroes/violet-ur.webp",
-      "promotionSeason": 2
+      "promotionSeason": 2,
+      "observedAutoSkill": "Frostspray",
+      "observedAutoSkillRarity": "UR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "monica",
@@ -103,7 +131,11 @@
       "tier": "B",
       "ew": false,
       "awaken": false,
-      "portrait": "assets/heroes/monica.webp"
+      "portrait": "assets/heroes/monica.webp",
+      "observedAutoSkill": "Zwillingskanone",
+      "observedAutoSkillRarity": "SSR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "scarlett",
@@ -116,7 +148,11 @@
       "awaken": false,
       "portrait": "assets/heroes/scarlett.webp",
       "promotedPortrait": "assets/heroes/scarlett-ur.webp",
-      "promotionSeason": 3
+      "promotionSeason": 3,
+      "observedAutoSkill": "Infernoschlag",
+      "observedAutoSkillRarity": "UR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "richard",
@@ -127,7 +163,11 @@
       "tier": "B",
       "ew": false,
       "awaken": false,
-      "portrait": "assets/heroes/richard.webp"
+      "portrait": "assets/heroes/richard.webp",
+      "observedAutoSkill": "Haubitze",
+      "observedAutoSkillRarity": "SSR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "farhad",
@@ -138,7 +178,11 @@
       "tier": "C",
       "ew": false,
       "awaken": false,
-      "portrait": "assets/heroes/farhad.webp"
+      "portrait": "assets/heroes/farhad.webp",
+      "observedAutoSkill": "Raketenbeschuss",
+      "observedAutoSkillRarity": "SSR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "gump",
@@ -149,7 +193,11 @@
       "tier": "C",
       "ew": false,
       "awaken": false,
-      "portrait": "assets/heroes/gump.webp"
+      "portrait": "assets/heroes/gump.webp",
+      "observedAutoSkill": "Feuersturm",
+      "observedAutoSkillRarity": "SR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "loki",
@@ -160,7 +208,11 @@
       "tier": "C",
       "ew": false,
       "awaken": false,
-      "portrait": "assets/heroes/loki.webp"
+      "portrait": "assets/heroes/loki.webp",
+      "observedAutoSkill": "Schrotflinte",
+      "observedAutoSkillRarity": "SR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "dva",
@@ -176,7 +228,11 @@
       "standardPortrait": "assets/heroes/dva-standard.webp",
       "exclusivePortrait": "assets/heroes/dva-ew30.webp",
       "exclusivePortraitLevel": 30,
-      "awakenedPortrait": "assets/heroes/dva-awakened.webp"
+      "awakenedPortrait": "assets/heroes/dva-awakened.webp",
+      "observedAutoSkill": "Hurrikan-Raketen II",
+      "observedAutoSkillRarity": "UR",
+      "observedAutoSkillEW": true,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "morrison",
@@ -187,7 +243,11 @@
       "tier": "SS",
       "ew": true,
       "awaken": false,
-      "portrait": "assets/heroes/morrison.webp"
+      "portrait": "assets/heroes/morrison.webp",
+      "observedAutoSkill": "Vollauto. MG",
+      "observedAutoSkillRarity": "UR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "carlie",
@@ -202,7 +262,11 @@
       "awakenSeason": 7,
       "standardPortrait": "assets/heroes/carlie-standard.webp",
       "exclusivePortrait": "assets/heroes/carlie-ew30.webp",
-      "exclusivePortraitLevel": 30
+      "exclusivePortraitLevel": 30,
+      "observedAutoSkill": "Doppel-Knall",
+      "observedAutoSkillRarity": "UR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "lucius",
@@ -213,7 +277,11 @@
       "tier": "S",
       "ew": true,
       "awaken": false,
-      "portrait": "assets/heroes/lucius.webp"
+      "portrait": "assets/heroes/lucius.webp",
+      "observedAutoSkill": "Blitz-Dreifachschlag",
+      "observedAutoSkillRarity": "UR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "schuyler",
@@ -224,7 +292,11 @@
       "tier": "S",
       "ew": true,
       "awaken": false,
-      "portrait": "assets/heroes/schuyler.webp"
+      "portrait": "assets/heroes/schuyler.webp",
+      "observedAutoSkill": "Störstrahl",
+      "observedAutoSkillRarity": "UR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "sarah",
@@ -237,7 +309,11 @@
       "awaken": false,
       "portrait": "assets/heroes/sarah.webp",
       "promotedPortrait": "assets/heroes/sarah-ur.webp",
-      "promotionSeason": 4
+      "promotionSeason": 4,
+      "observedAutoSkill": "Verhandlung mit Feuerkraft",
+      "observedAutoSkillRarity": "SSR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "cage",
@@ -248,7 +324,11 @@
       "tier": "B",
       "ew": false,
       "awaken": false,
-      "portrait": "assets/heroes/cage.webp"
+      "portrait": "assets/heroes/cage.webp",
+      "observedAutoSkill": "Energiegeschoss",
+      "observedAutoSkillRarity": "SSR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "maxwell",
@@ -259,7 +339,11 @@
       "tier": "C",
       "ew": false,
       "awaken": false,
-      "portrait": "assets/heroes/maxwell.webp"
+      "portrait": "assets/heroes/maxwell.webp",
+      "observedAutoSkill": "Raketenbeschuss",
+      "observedAutoSkillRarity": "SSR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "ambolt",
@@ -270,7 +354,11 @@
       "tier": "C",
       "ew": false,
       "awaken": false,
-      "portrait": "assets/heroes/ambolt.webp"
+      "portrait": "assets/heroes/ambolt.webp",
+      "observedAutoSkill": "Raketenangriffe",
+      "observedAutoSkillRarity": "SR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "tesla",
@@ -286,7 +374,11 @@
       "standardPortrait": "assets/heroes/tesla-standard.webp",
       "exclusivePortrait": "assets/heroes/tesla-ew30.webp",
       "exclusivePortraitLevel": 30,
-      "awakenedPortrait": "assets/heroes/tesla-awakened.webp"
+      "awakenedPortrait": "assets/heroes/tesla-awakened.webp",
+      "observedAutoSkill": "Kettenblitz II",
+      "observedAutoSkillRarity": "UR",
+      "observedAutoSkillEW": true,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "fiona",
@@ -297,7 +389,11 @@
       "tier": "SS",
       "ew": true,
       "awaken": false,
-      "portrait": "assets/heroes/fiona.webp"
+      "portrait": "assets/heroes/fiona.webp",
+      "observedAutoSkill": "Doppelkuss",
+      "observedAutoSkillRarity": "UR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "swift",
@@ -311,7 +407,11 @@
       "portrait": "assets/heroes/swift.webp",
       "standardPortrait": "assets/heroes/swift-standard.webp",
       "exclusivePortrait": "assets/heroes/swift-ew30.webp",
-      "exclusivePortraitLevel": 30
+      "exclusivePortraitLevel": 30,
+      "observedAutoSkill": "Präzisionsschlag II",
+      "observedAutoSkillRarity": "UR",
+      "observedAutoSkillEW": true,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "adam",
@@ -322,7 +422,11 @@
       "tier": "S",
       "ew": true,
       "awaken": false,
-      "portrait": "assets/heroes/adam.webp"
+      "portrait": "assets/heroes/adam.webp",
+      "observedAutoSkill": "MK43-MG",
+      "observedAutoSkillRarity": "UR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "mcgregor",
@@ -334,7 +438,11 @@
       "ew": true,
       "awaken": true,
       "portrait": "assets/heroes/mcgregor.webp",
-      "awakenSeason": 7
+      "awakenSeason": 7,
+      "observedAutoSkill": "Unerbittlicher Angriff",
+      "observedAutoSkillRarity": "UR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "elsa",
@@ -345,7 +453,11 @@
       "tier": "B",
       "ew": false,
       "awaken": false,
-      "portrait": "assets/heroes/elsa.webp"
+      "portrait": "assets/heroes/elsa.webp",
+      "observedAutoSkill": "Gefrier-Rakete",
+      "observedAutoSkillRarity": "SSR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "venom",
@@ -358,7 +470,11 @@
       "awaken": false,
       "portrait": "assets/heroes/venom.webp",
       "promotedPortrait": "assets/heroes/venom-ur.webp",
-      "promotionSeason": 5
+      "promotionSeason": 5,
+      "observedAutoSkill": "Energiegeschoss",
+      "observedAutoSkillRarity": "SSR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "blaz",
@@ -370,7 +486,11 @@
       "ew": false,
       "awaken": false,
       "portrait": "assets/heroes/blaz.webp",
-      "promotionSeason": 6
+      "promotionSeason": 6,
+      "observedAutoSkill": "Raketenstreuung",
+      "observedAutoSkillRarity": "SSR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     },
     {
       "id": "kane",
@@ -381,7 +501,11 @@
       "tier": "C",
       "ew": false,
       "awaken": false,
-      "portrait": "assets/heroes/kane.webp"
+      "portrait": "assets/heroes/kane.webp",
+      "observedAutoSkill": "Sprenggranate",
+      "observedAutoSkillRarity": "SR",
+      "observedAutoSkillEW": false,
+      "skillNameSource": "Original-Screenshot, 29.11.2026"
     }
   ]
 }

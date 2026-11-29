@@ -127,6 +127,7 @@
     while (out.squads.length < 4) out.squads.push({ name: `Truppe ${out.squads.length + 1}`, power: '', heroes: [null, null, null, null, null] });
     out.squads.forEach(sq => { sq.heroes = (sq.heroes || []).concat([null, null, null, null, null]).slice(0, 5); });
     ['custom', 'history', 'customHeroes'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
+    if(out.heroes?.braz && !out.heroes.blaz) { out.heroes.blaz=out.heroes.braz; delete out.heroes.braz; out.squads.forEach(sq=>{sq.heroes=sq.heroes.map(id=>id==='braz'?'blaz':id);}); }
     return out;
   }
   function ensureHero(id) {
@@ -363,7 +364,7 @@
       }));
       res.gear = gm ? g / gm : null;
       let sk = 0, sn = 0;
-      sq1.forEach(id => (H(id).skills || []).forEach(v => { if (known(v)) { sk += num(v) / GAME.hero.maxSkill; sn++; } }));
+      sq1.forEach(id => (H(id).skills || []).forEach((v,i) => { const cap=LWRecommend.skillCap(H(id),cm[id],i); if (i<LWRecommend.skillCount(H(id),cm[id])-1 && known(v) && cap>1) { sk += Math.min(1,num(v)/cap); sn++; } }));
       res.skills = sn ? sk / sn : null;
     }
     const comps = GAME.drone.components.map(c => num(state.drone.components[c.id]));
@@ -550,17 +551,24 @@
           ${field('Notiz', `<textarea rows="2" data-bind="${base}.note" data-type="str" placeholder="z. B. Splitter-Plan">${esc(h.note)}</textarea>`)}
         </div>`;
     } else if (heroTab === 'skills') {
-      body = art + '<h4>Fähigkeiten</h4>' + GAME.hero.skillLabels.map((l, i) => {
-        const v = h.skills[i];
-        const max = known(v) && num(v) >= GAME.hero.maxSkill;
+      const count = LWRecommend.skillCount(h,c);
+      body = art + '<h4>Fähigkeiten</h4>' + Array.from({length:count}, (_,i) => {
+        const fixed = i===count-1;
+        const cap = LWRecommend.skillCap(h,c,i);
+        const v = fixed ? (cap ? 1 : 0) : h.skills[i];
+        const max = cap>0 && known(v) && num(v)>=cap;
+        const name = LWRecommend.skillName(h,c,i,GAME);
+        const confirmed = !!h.skillNames?.[i] || (i===0 && name===c.observedAutoSkill);
         return `<div class="skill">
-          <div class="skill-ic ${max ? 'max' : ''}">${(i===3 && (h.awakened===true || num(h.awaken)>0) ? '✦' : uiIcon('skill-'+id+'-'+(i+1),'skill-original')) || i+1}</div>
+          <div class="skill-ic ${max ? 'max' : ''}">${(fixed && (h.awakened===true || num(h.awaken)>0) ? '✦' : uiIcon('skill-'+id+'-'+(i+1),'skill-original')) || i+1}</div>
           <div>
-            <div class="sn">${esc(i===3 && (h.awakened===true || num(h.awaken)>0) ? "Erwachte Fähigkeit" : l)} <span class="sl">Lv.${known(v) ? num(v) : '?'}<small>/${GAME.hero.maxSkill}</small></span></div>
-            ${numInput(`${base}.skills.${i}`, v, { min: 1, max: GAME.hero.maxSkill, rerender: 'hero', placeholder: 'Level' })}
+            <div class="sn">${esc(name)} <span class="sl">${cap ? (max ? 'Max · ' : '')+'Lv.'+(known(v)?num(v):'?')+'/'+cap : 'Gesperrt'}</span></div>
+            ${fixed ? '<small class="note">'+(cap?'Festes Level 1 · keine Fähigkeitsmedaillen':'Freischaltung: 4 Sterne und Heldenlevel 31')+'</small>' : numInput(`${base}.skills.${i}`,v,{min:1,max:cap,rerender:'hero',placeholder:'Level'})}
+            ${!fixed && known(v) && num(v)>cap ? '<small class="note">Gespeicherter Wert liegt über dem aktuellen Limit. Bitte prüfen.</small>' : ''}
+            <details><summary class="note">${confirmed?'Originalname':'Name noch nicht im Spiel bestätigt'} · bearbeiten</summary>${textInput(`${base}.skillNames.${i}`,h.skillNames?.[i] || (confirmed?name:''))}</details>
           </div>
         </div>`;
-      }).join('') + '<div class="btn-row"><button class="btn green" data-action="skillsmax">Alle auf Max</button></div>';
+      }).join('') + '<div class="btn-row"><button class="btn green" data-action="skillsmax">Alle Medaillen-Fähigkeiten auf aktuelles Max</button></div><p class="note">Grenzen richten sich nach Sternenrang und exklusiver Waffe. Expertenfähigkeit ist nicht mit Medaillen steigerbar.</p>';
     } else if (heroTab === 'rank') {
       const sq = squadOf(id);
       body = `${art}
@@ -1143,6 +1151,12 @@
     }
     if (path.startsWith('heroes.')) ensureHero(path.split('.')[1]);
     if (/^heroes\.[^.]+\.ew$/.test(path) && num(val) > 0) setPath(state, path.replace(/\.ew$/, '.ewOwned'), true);
+    const skillMatch=/^heroes\.([^.]+)\.skills\.(\d+)$/.exec(path);
+    if(skillMatch) {
+      const [,id,index]=skillMatch, h=ensureHero(id), c=catMap()[id]||{}, i=Number(index);
+      if(i>=LWRecommend.skillCount(h,c)-1) return;
+      if(val!=='') val=clamp(Math.round(num(val)),1,LWRecommend.skillCap(h,c,i));
+    }
     const gearMatch = /^heroes\.([^.]+)\.gear\.(gun|armor|chip|radar)\.([rls])$/.exec(path);
     if (gearMatch) {
       const [,id,slot,key]=gearMatch, g=ensureHero(id).gear[slot];
@@ -1199,7 +1213,7 @@
       case 'droppending': pending.splice(Number(b.dataset.i), 1); render('more'); break;
       case 'clearimgs': if (window.confirm('Alle eigenen Heldenbilder entfernen?')) { images = {}; saveImages(); render('more'); } break;
       case 'skillsmax':
-        if (openHeroId) { ensureHero(openHeroId).skills = Array(GAME.hero.skillCount).fill(GAME.hero.maxSkill); save(); refreshHeroSheet(); }
+        if (openHeroId) { const h=ensureHero(openHeroId), c=catMap()[openHeroId]; h.skills=Array.from({length:LWRecommend.skillCount(h,c)},(_,i)=>LWRecommend.skillCap(h,c,i)); save(); refreshHeroSheet(); }
         break;
       case 'snapshot': snapshot(); break;
       case 'export': exportJson(); break;
@@ -1241,8 +1255,8 @@
   async function init() {
     try {
       const [g, h] = await Promise.all([
-        fetch('data/game-20261129-r8.json', { cache: 'no-cache' }).then(r => r.json()),
-        fetch('data/heroes-20261129-r8.json', { cache: 'no-cache' }).then(r => r.json())
+        fetch('data/game-20261129-r9.json', { cache: 'no-cache' }).then(r => r.json()),
+        fetch('data/heroes-20261129-r9.json', { cache: 'no-cache' }).then(r => r.json())
       ]);
       GAME = g; BASE_HEROES = h.heroes;
     } catch (e) {
