@@ -3,7 +3,7 @@
   "season": {
     "awakenFrom": 6,
     "name": "Saison 6 – Lost Rainforest",
-    "note": "Erwachen gibt es ab Saison 6 (Kimberly Woche 1, DVA Woche 3, Tesla Woche 5/6). Voraussetzung: 5 Sterne + Exklusivwaffe Lv. 20."
+    "note": "Erwachen: Saison 6 (Kimberly, DVA, Tesla), Saison 7 (Murphy, Carlie, McGregor). Freischaltung im Spiel erfolgt schrittweise. Voraussetzung: 5 Sterne, Exklusivwaffe mindestens Lv. 20 und 50 Erwachen-Splitter."
   },
   "types": {
     "tank": {
@@ -129,16 +129,17 @@
     "starSteps": 4,
     "skillCount": 4,
     "skillLabels": [
-      "Fähigkeit 1",
-      "Fähigkeit 2",
-      "Fähigkeit 3",
-      "Fähigkeit 4"
+      "Auto-Angriff",
+      "Taktik",
+      "Passiv",
+      "Expertise"
     ],
     "maxSkill": 40,
     "ewAwakenGate": 20,
     "maxEw": 50,
     "maxAwaken": 5,
-    "ewSkillCount": 3
+    "ewSkillCount": 3,
+    "awakenShardGate": 50
   },
   "drone": {
     "components": [

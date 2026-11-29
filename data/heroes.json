@@ -1,5 +1,5 @@
 {
-  "_info": "Heldenkatalog. type: tank | air | missile, role: attack | defense | support, tier: SS/S/A/B/C (Community-Meta Saison 6). ew = Exklusivwaffe vorhanden, awaken = Erwachen verfügbar. Frei editierbar – neue Helden einfach anhängen.",
+  "_info": "Heldenkatalog. type: tank | air | missile, role: attack | defense | support, tier: SS/S/A/B/C (Community-Meta Saison 6). ew = Exklusivwaffe vorhanden, awaken = Erwachen verfügbar. Frei editierbar – neue Helden einfach anhängen. Artwork: https://www.allclash.com/tier-list-of-best-heroes-in-last-war-survival/ (externe Bildquellen, Rechte bei den jeweiligen Inhabern).",
   "heroes": [
     {
       "id": "kimberly",
@@ -9,7 +9,9 @@
       "rarity": "UR",
       "tier": "SS",
       "ew": true,
-      "awaken": true
+      "awaken": true,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-kimberly.png",
+      "awakenSeason": 6
     },
     {
       "id": "marshall",
@@ -19,7 +21,8 @@
       "rarity": "UR",
       "tier": "SS",
       "ew": true,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-marshall.png"
     },
     {
       "id": "murphy",
@@ -29,7 +32,9 @@
       "rarity": "UR",
       "tier": "S",
       "ew": true,
-      "awaken": false
+      "awaken": true,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-murphy.png",
+      "awakenSeason": 7
     },
     {
       "id": "williams",
@@ -39,7 +44,8 @@
       "rarity": "UR",
       "tier": "S",
       "ew": true,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-williams.png"
     },
     {
       "id": "mason",
@@ -49,7 +55,10 @@
       "rarity": "UR",
       "tier": "S",
       "ew": false,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2026/09/mason.webp",
+      "promotedPortrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-mason.png",
+      "promotionSeason": 1
     },
     {
       "id": "stetmann",
@@ -59,7 +68,8 @@
       "rarity": "UR",
       "tier": "A",
       "ew": true,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-stetmann.png"
     },
     {
       "id": "violet",
@@ -69,7 +79,10 @@
       "rarity": "UR",
       "tier": "A",
       "ew": false,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-violet.png",
+      "promotedPortrait": "https://www.allclash.com/wp-content/uploads/2026/09/violetur.webp",
+      "promotionSeason": 2
     },
     {
       "id": "monica",
@@ -79,7 +92,8 @@
       "rarity": "SSR",
       "tier": "B",
       "ew": false,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-monica.png"
     },
     {
       "id": "scarlett",
@@ -89,7 +103,10 @@
       "rarity": "UR",
       "tier": "B",
       "ew": false,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-scarlett.png",
+      "promotedPortrait": "https://www.allclash.com/wp-content/uploads/2026/09/scarlettur.webp",
+      "promotionSeason": 3
     },
     {
       "id": "richard",
@@ -99,7 +116,8 @@
       "rarity": "SSR",
       "tier": "B",
       "ew": false,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-richard.png"
     },
     {
       "id": "farhad",
@@ -109,7 +127,8 @@
       "rarity": "SSR",
       "tier": "C",
       "ew": false,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-farhad.png"
     },
     {
       "id": "gump",
@@ -119,7 +138,8 @@
       "rarity": "SR",
       "tier": "C",
       "ew": false,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2026/09/gump.webp"
     },
     {
       "id": "loki",
@@ -129,7 +149,8 @@
       "rarity": "SR",
       "tier": "C",
       "ew": false,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2026/09/loki.webp"
     },
     {
       "id": "dva",
@@ -139,7 +160,9 @@
       "rarity": "UR",
       "tier": "SS",
       "ew": true,
-      "awaken": true
+      "awaken": true,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2026/04/Last-War-DVA.webp",
+      "awakenSeason": 6
     },
     {
       "id": "morrison",
@@ -149,7 +172,8 @@
       "rarity": "UR",
       "tier": "SS",
       "ew": true,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2026/09/Last-War-Morrison.webp"
     },
     {
       "id": "carlie",
@@ -159,7 +183,9 @@
       "rarity": "UR",
       "tier": "S",
       "ew": true,
-      "awaken": false
+      "awaken": true,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-carlie.png",
+      "awakenSeason": 7
     },
     {
       "id": "lucius",
@@ -169,7 +195,8 @@
       "rarity": "UR",
       "tier": "S",
       "ew": true,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-lucius.png"
     },
     {
       "id": "schuyler",
@@ -179,7 +206,8 @@
       "rarity": "UR",
       "tier": "S",
       "ew": true,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-schuyler.png"
     },
     {
       "id": "sarah",
@@ -189,7 +217,10 @@
       "rarity": "SSR",
       "tier": "A",
       "ew": false,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-sarah.png",
+      "promotedPortrait": "https://www.allclash.com/wp-content/uploads/2026/09/sarahur.webp",
+      "promotionSeason": 4
     },
     {
       "id": "cage",
@@ -199,7 +230,8 @@
       "rarity": "SSR",
       "tier": "B",
       "ew": false,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-cage.png"
     },
     {
       "id": "maxwell",
@@ -209,7 +241,8 @@
       "rarity": "SSR",
       "tier": "C",
       "ew": false,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-maxwell.png"
     },
     {
       "id": "ambolt",
@@ -219,7 +252,8 @@
       "rarity": "SR",
       "tier": "C",
       "ew": false,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2026/09/ambolt.webp"
     },
     {
       "id": "tesla",
@@ -229,7 +263,9 @@
       "rarity": "UR",
       "tier": "SS",
       "ew": true,
-      "awaken": true
+      "awaken": true,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-tesla.png",
+      "awakenSeason": 6
     },
     {
       "id": "fiona",
@@ -239,7 +275,8 @@
       "rarity": "UR",
       "tier": "SS",
       "ew": true,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-fiona.png"
     },
     {
       "id": "swift",
@@ -249,7 +286,8 @@
       "rarity": "UR",
       "tier": "S",
       "ew": true,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-swift.png"
     },
     {
       "id": "adam",
@@ -259,7 +297,8 @@
       "rarity": "UR",
       "tier": "S",
       "ew": true,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-adam.png"
     },
     {
       "id": "mcgregor",
@@ -269,7 +308,9 @@
       "rarity": "UR",
       "tier": "A",
       "ew": true,
-      "awaken": false
+      "awaken": true,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-mcgregor.png",
+      "awakenSeason": 7
     },
     {
       "id": "elsa",
@@ -279,7 +320,8 @@
       "rarity": "SSR",
       "tier": "B",
       "ew": false,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-elsa.png"
     },
     {
       "id": "venom",
@@ -289,7 +331,10 @@
       "rarity": "SSR",
       "tier": "C",
       "ew": false,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-venom.png",
+      "promotedPortrait": "https://www.allclash.com/wp-content/uploads/2026/09/venomur.webp",
+      "promotionSeason": 5
     },
     {
       "id": "blaz",
@@ -299,7 +344,9 @@
       "rarity": "SSR",
       "tier": "C",
       "ew": false,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2024/01/lastwar-hero-blaz.png",
+      "promotionSeason": 6
     },
     {
       "id": "kane",
@@ -309,7 +356,8 @@
       "rarity": "SR",
       "tier": "C",
       "ew": false,
-      "awaken": false
+      "awaken": false,
+      "portrait": "https://www.allclash.com/wp-content/uploads/2026/09/Last-War-Kane.webp"
     }
   ]
 }

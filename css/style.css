@@ -498,3 +498,30 @@ hr.sep { border: 0; border-top: 1px solid rgba(255,255,255,.12); margin: 12px 0;
 .shot-stage img { width: 100%; display: block; border-radius: 3px; user-select: none; }
 .shot-frame { position: absolute; border: 3px solid var(--gold); box-shadow: 0 0 0 9999px rgba(0,0,0,.45); border-radius: 3px; pointer-events: none; }
 .shot-box select { margin: 6px 0 4px; }
+
+/* Hero UI – original-inspired cards, dynamic overlays */
+[data-view="heroes"] .grid-hero {grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1.4vw,14px)}
+[data-view="heroes"] .sheet-light {padding:clamp(7px,2.4vw,22px);background:#faf2f2;border:1px solid #d5c9ca;border-radius:4px;box-shadow:0 4px 0 #171b2d}
+.hero-card {aspect-ratio:3/4;border:2px solid #687387;border-radius:5px;box-shadow:0 3px 4px #10142a66;isolation:isolate}
+.hero-card.rar-UR{--c1:#ffae36;--c2:#f58d1c;--foot:#e77b13}
+.hero-card.rar-SSR{--c1:#bc6af4;--c2:#8d3ccc;--foot:#8836c8}
+.hero-card.rar-SR{--c1:#26b3e4;--c2:#0877aa;--foot:#137fac}
+.hero-card.unowned{filter:none;opacity:.83}
+.hero-card .game-art{object-fit:cover;object-position:center top;width:calc(100% - 4px);height:calc(100% - 23px);transform:scale(1.13);transform-origin:center top;clip-path:inset(0 5% 11% 5%)}
+.hero-card .role-ic,.hero-card .squad-no,.hero-card .name,.hero-card .lvl,.hero-card .foot{z-index:3}
+.hero-card .name{font-size:clamp(8px,2.2vw,13px)}
+.hero-card .lvl{font-size:clamp(9px,2.6vw,15px)}
+.hero-card .foot .stars{font-size:clamp(10px,3vw,20px)}
+.hero-card .awaken-marker{position:absolute;right:4px;top:30px;color:#ffe66a;text-shadow:0 0 7px #ff8e1c,1px 1px #351835;z-index:4;font-size:20px}
+.hero-portrait{background:radial-gradient(ellipse at 50% 60%,#377bd2,#27365f);border:3px solid #b5edff;box-shadow:0 0 13px #40c8ff, inset 0 0 12px #4ccaff;border-radius:12px}
+.hero-portrait .game-art{object-fit:cover;object-position:center top}
+.hero-stage{height:clamp(230px,66vw,365px);position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#4867aa,#34466d 55%,#263251);border-radius:8px;margin:6px 0 12px}
+.hero-stage .pic{width:100%;height:100%;object-fit:contain;object-position:center top}
+.hero-stage .stage-power{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:24px;font-weight:800}
+.gear-art{display:block;width:52px;height:52px;object-fit:contain;margin:3px auto;border-radius:4px}
+.sheet-tabs button{min-width:0;font-size:clamp(10px,2.7vw,15px);overflow-wrap:anywhere}
+.awaken-progress{height:12px;background:#1f2c4a;border-radius:8px;overflow:hidden;margin:6px 0 14px}
+.awaken-progress span{display:block;height:100%;background:linear-gradient(90deg,#ff991e,#ffe556)}
+.awakening{border:1px solid #b77c35;background:linear-gradient(180deg,#39476d,#263655)}
+.awaken-state{font-size:18px;text-align:center;font-weight:800;margin:8px 0}
+@media(min-width:700px){[data-view="heroes"] .grid-hero{grid-template-columns:repeat(auto-fill,minmax(126px,1fr))}}

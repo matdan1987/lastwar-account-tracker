@@ -103,12 +103,12 @@
       const inMain = squad1.includes(id);
       const s = effStars(h, game);
       const ewKnown = known(h.ew);
-      if (awakenOpen && c.awaken && N(h.awaken) === 0 && (inMain || c.type === mainType)) {
+      if (awakenOpen && c.awaken && season >= (c.awakenSeason || game.season.awakenFrom || 6) && N(h.awaken) === 0 && (inMain || c.type === mainType)) {
         if (s >= 5 && ewKnown && N(h.ew) >= gate) {
-          push({ cat: 'Erwachen', score: W.awakenReady + (inMain ? 10 : 0), go: { hero: id, tab: 'ew' },
-            title: `${c.name} erwachen lassen`,
-            why: `${c.name} erfüllt alle Bedingungen (5 Sterne + Exklusivwaffe Lv. ${gate}). Erwachen ist dauerhaft und der größte Sprung der Saison.`,
-            step: '50 Erwachen-Splitter sammeln (Erwachen-Pass/Events) und freischalten.' });
+          push({ cat: 'Erwachen', score: W.awakenReady + (inMain ? 10 : 0), go: { hero: id, tab: 'awaken' },
+            title: N(h.awakeningShards) >= (game.hero.awakenShardGate || 50) ? `${c.name} erwachen lassen` : `${c.name}: Erwachen-Splitter sammeln`,
+            why: `5 Sterne und Exklusivwaffe Lv. ${gate} sind erreicht. Splitter: ${N(h.awakeningShards)}/${game.hero.awakenShardGate || 50}. Freischaltung je nach Saisonwoche.`,
+            step: N(h.awakeningShards) >= (game.hero.awakenShardGate || 50) ? 'Im Spiel freischalten, wenn verfügbar.' : 'Fehlende Erwachen-Splitter sammeln und Bestand im Tracker erfassen.' });
           return;
         }
         if (ewKnown || s < 5) {

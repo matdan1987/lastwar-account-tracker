@@ -78,7 +78,19 @@
     try { localStorage.setItem(IMG_KEY, JSON.stringify(images)); return true; }
     catch (e) { toast('Speicher voll – Bild nicht gespeichert'); return false; }
   }
-  const pic = id => (images[id] ? `<img class="pic" src="${esc(images[id])}" alt="">` : '');
+  const portraitUrl = id => {
+    const c=catMap()[id];
+    if(!c) return '';
+    const rar=state.heroes[id]?.rarity || c.rarity;
+    return images[id] || (rar==='UR' && c.promotedPortrait ? c.promotedPortrait : c.portrait) || '';
+  };
+  const pic = id => {
+    const src=portraitUrl(id);
+    return src ? '<img class="pic '+(images[id]?'personal-pic':'game-art')+'" src="'+esc(src)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '';
+  };
+  const gearArt = {gun:'cannon',chip:'chip',armor:'armor',radar:'radar'};
+  const gearImage = id => '<img class="gear-art" alt="" loading="lazy" referrerpolicy="no-referrer" src="https://www.lastwartutorial.com/wp-content/uploads/2024/04/equipment-'+gearArt[id]+'.png">';
+
 
   const crest = '<svg class="crest" viewBox="0 0 26 22"><path d="M2 3l5 2 6-4 6 4 5-2-2 10c-1 5-5 8-9 9-4-1-8-4-9-9z" fill="#ffb21f" stroke="#7a3e00" stroke-width="1.6"/><path d="M7 7l12 9M19 7L7 16" stroke="#c2410c" stroke-width="2.6" stroke-linecap="round"/></svg>';
 
@@ -91,7 +103,7 @@
       owned: false, rarity: '', level: 1, stars: 0, starStep: 0, power: '',
       atk: '', hp: '', def: '', cap: '',
       skills: Array(GAME.hero.skillCount).fill(1),
-      ew: 0, ewOwned: false, ewSkills: Array(GAME.hero.ewSkillCount).fill(0), awaken: 0,
+      ew: 0, ewOwned: false, ewSkills: Array(GAME.hero.ewSkillCount).fill(0), awaken: 0, awakeningShards: 0,
       gear: emptyGear(), note: ''
     };
   }
@@ -125,6 +137,7 @@
     GAME.gear.slots.forEach(s => { if (!h.gear[s.id]) h.gear[s.id] = { r: 0, l: 0, s: 0 }; });
     if (!Array.isArray(h.skills)) h.skills = Array(GAME.hero.skillCount).fill(1);
     if (!Array.isArray(h.ewSkills)) h.ewSkills = Array(GAME.hero.ewSkillCount).fill(0);
+    if (!known(h.awakeningShards)) h.awakeningShards=0;
     return h;
   }
   function load() {
@@ -427,11 +440,11 @@
     const rar = h.rarity || c.rarity;
     const sq = squadOf(c.id);
     return `
-      <button class="hero-card rar-${esc(rar)} ${owned ? '' : 'unowned'} ${images[c.id] ? 'has-pic' : ''}" data-action="hero" data-id="${esc(c.id)}" aria-label="${esc(c.name)}">
-        ${images[c.id] ? pic(c.id) : `<span class="bust">${bust('')}</span>`}
+      <button class="hero-card rar-${esc(rar)} ${owned ? '' : 'unowned'} ${portraitUrl(c.id) ? 'has-pic' : ''}" data-action="hero" data-id="${esc(c.id)}" aria-label="${esc(c.name)}">
+        ${portraitUrl(c.id) ? pic(c.id) : `<span class="bust">${bust(c.name.charAt(0))}</span>`}
         <span class="role-ic" title="${esc(GAME.roles[c.role])}">${roleIcon(c.role)}</span>
         ${owned && sq >= 0 ? `<span class="squad-no">${sq + 1}</span>` : ''}
-        <span class="name">${esc(c.name)}</span>
+        <span class="name">${esc(c.name)}</span>${num(h.awaken)>0 ? `<span class="awaken-marker" title="Erwacht">✦</span>` : ''}
         <span class="lvl">${typeIcon(c.type, owned && (h.ewOwned || num(h.ew) > 0))}${owned ? `Lv.${num(h.level) || 1}` : ''}</span>
         <span class="foot">${owned ? starsHtml(num(h.stars), num(h.starStep)) : '<span class="add">+ erfassen</span>'}</span>
       </button>`;
@@ -458,6 +471,8 @@
     const rar = h.rarity || c.rarity;
     const hasEw = h.ewOwned || num(h.ew) > 0;
     const tabs = [['attr', 'Attribute'], ['skills', 'Fähigkeiten'], ['rank', 'Rang'], ['ew', 'Exklusive Waffen']];
+    if(c.awaken) tabs.push(['awaken','Erwachen']);
+    const art = `<div class="hero-stage">${pic(id)}<div class="stage-power ol-gold">${crest}${h.power ? fmt(h.power) : '–'}</div></div>`;
     let body = '';
 
     if (heroTab === 'attr') {
@@ -468,7 +483,7 @@
         const pips = Array.from({ length: GAME.gear.maxStars }, (_, i) => `<span class="pip ${i < num(g.s) ? 'on' : ''}"></span>`).join('');
         return `<div class="gear-tile g${known(g.r) ? num(g.r) : 0}">
           <div class="gl">Lv.${known(g.l) ? num(g.l) : '?'}</div>
-          <div class="gn">${esc(s.label)}</div>
+          ${gearImage(s.id)}<div class="gn">${esc(s.label)}</div>
           <div class="pips">${pips}</div>
           ${select(`${base}.gear.${s.id}.r`, known(g.r) ? g.r : '', gearOpts, { type: 'num', rerender: 'hero' })}
           <div class="field-row" style="gap:6px;grid-template-columns:1fr 1fr">
@@ -496,20 +511,20 @@
           ${field('Notiz', `<textarea rows="2" data-bind="${base}.note" data-type="str" placeholder="z. B. Splitter-Plan">${esc(h.note)}</textarea>`)}
         </div>`;
     } else if (heroTab === 'skills') {
-      body = '<h4>Fähigkeiten</h4>' + GAME.hero.skillLabels.map((l, i) => {
+      body = art + '<h4>Fähigkeiten</h4>' + GAME.hero.skillLabels.map((l, i) => {
         const v = h.skills[i];
         const max = known(v) && num(v) >= GAME.hero.maxSkill;
         return `<div class="skill">
           <div class="skill-ic ${max ? 'max' : ''}">${i + 1}</div>
           <div>
-            <div class="sn">${esc(l)} <span class="sl">Lv.${known(v) ? num(v) : '?'}<small>/${GAME.hero.maxSkill}</small></span></div>
+            <div class="sn">${esc(i===3 && num(h.awaken)>0 ? "Erwachte Fähigkeit" : l)} <span class="sl">Lv.${known(v) ? num(v) : '?'}<small>/${GAME.hero.maxSkill}</small></span></div>
             ${numInput(`${base}.skills.${i}`, v, { min: 1, max: GAME.hero.maxSkill, rerender: 'hero', placeholder: 'Level' })}
           </div>
         </div>`;
       }).join('') + '<div class="btn-row"><button class="btn green" data-action="skillsmax">Alle auf Max</button></div>';
     } else if (heroTab === 'rank') {
       const sq = squadOf(id);
-      body = `
+      body = `${art}
         <div class="card center">
           <div class="star-pick" data-star-path="${base}.stars">
             ${Array.from({ length: GAME.hero.maxStars }, (_, i) => `<button type="button" class="${i < num(h.stars) ? 'on' : ''}" data-action="star" data-val="${i + 1}" aria-label="${i + 1} Sterne">★</button>`).join('')}
@@ -524,8 +539,8 @@
           <div class="row"><span>Meta-Stufe (Saison 6)</span><span class="v">${esc(c.tier)}</span></div>
           <div class="row"><span>Truppe</span><span class="v">${sq < 0 ? '–' : sq + 1}</span></div>
         </div>`;
-    } else {
-      body = `
+    } else if (heroTab === 'ew') {
+      body = `${art}
         <div class="card">
           <h3>Exklusive Waffe</h3>
           <label class="check" style="justify-content:center;margin-bottom:10px"><input type="checkbox" data-bind="${base}.ewOwned" data-type="bool" data-rerender="hero" ${hasEw ? 'checked' : ''}> Exklusivwaffe freigeschaltet</label>
@@ -534,23 +549,39 @@
           <h4>EW-Fähigkeiten</h4>
           <div class="field-row">${Array.from({ length: GAME.hero.ewSkillCount }, (_, i) => field(`Fähigkeit ${i + 1}`, numInput(`${base}.ewSkills.${i}`, h.ewSkills[i], { rerender: 'hero' }))).join('')}</div>
         </div>
-        ${c.awaken ? `<div class="card">
-          <h3>Erwachen</h3>
-          ${field('Erwachen-Sterne', numInput(`${base}.awaken`, h.awaken, { max: GAME.hero.maxAwaken, rerender: 'hero' }))}
-          <p class="note">Ab Saison ${GAME.season.awakenFrom}. Voraussetzung: 5 Sterne + Exklusivwaffe Lv. ${GAME.hero.ewAwakenGate}.</p>
-        </div>` : ''}`;
+        ${c.awaken ? '<div class="btn-row"><button class="btn" data-action="htab" data-val="awaken">Zum Erwachen</button></div>' : ''}`;
+    } else if (heroTab === 'awaken' && c.awaken) {
+      const seasonGate=c.awakenSeason || GAME.season.awakenFrom;
+      const requirements=[
+        [num(state.profile.season)>=seasonGate,'Saison '+seasonGate],
+        [num(h.stars)>=5,'5 Heldensterne'],
+        [num(h.ew)>=GAME.hero.ewAwakenGate,'Exklusivwaffe Lv. '+GAME.hero.ewAwakenGate],
+        [num(h.awakeningShards)>=GAME.hero.awakenShardGate,GAME.hero.awakenShardGate+' Erwachen-Splitter']
+      ];
+      const active=num(h.awaken)>0;
+      const ready=requirements.every(r=>r[0]);
+      body=`${art}<div class="card awakening">
+        <h3>✦ Helden-Erwachen</h3><div class="awaken-state ${active||ready?'ok':'warn'}">${active?'Erwacht':ready?'Voraussetzungen erfasst':'Noch nicht bereit'}</div>
+        <div class="rows">${requirements.map(([yes,label])=>`<div class="row"><span>${esc(label)}</span><span class="${yes?'ok':'warn'}">${yes?'✓':'–'}</span></div>`).join('')}</div>
+        ${field('Vorhandene Erwachen-Splitter',numInput(`${base}.awakeningShards`,h.awakeningShards,{min:0,rerender:'hero'}))}
+        <div class="awaken-progress"><span style="width:${clamp(num(h.awakeningShards)/GAME.hero.awakenShardGate*100,0,100)}%"></span></div>
+        ${field('Erwachen-Sterne (0 = nicht erwacht)',numInput(`${base}.awaken`,h.awaken,{min:0,max:GAME.hero.maxAwaken,rerender:'hero'}))}
+        <p class="note">Erwachen ersetzt die vierte Fähigkeit (Expertise) und übernimmt deren Effekte. Die Freischaltung erfolgt je nach Saisonwoche. Werte werden manuell aus dem Spiel übernommen.</p>
+      </div>`;
+    } else {
+      heroTab='attr'; return heroSheetHtml(id);
     }
 
     return `
       <button class="sheet-close" data-action="close" aria-label="Schließen">✕</button>
       <div class="hero-head">
         <div>
-          <button class="hero-portrait rar-${esc(rar)} ${images[id] ? 'has-pic' : ''}" data-action="pickimg" aria-label="Bild wählen">${images[id] ? pic(id) : bust(c.name.charAt(0))}${images[id] ? '' : '<span class="pic-hint">+ Bild</span>'}</button>
+          <button class="hero-portrait rar-${esc(rar)} ${portraitUrl(id) ? 'has-pic' : ''}" data-action="pickimg" aria-label="Eigenes Bild wählen">${portraitUrl(id) ? pic(id) : bust(c.name.charAt(0))}${portraitUrl(id) ? '' : '<span class="pic-hint">+ Bild</span>'}</button>
           ${images[id] ? `<div class="pic-btns"><button class="btn small" data-action="pickimg">Ändern</button><button class="btn small grey" data-action="delimg">Entfernen</button></div>` : ''}
         </div>
         <div class="hero-meta">
           <div class="ics"><span class="rar-logo ${esc(rar)}">${esc(rar)}</span>${typeIcon(c.type, hasEw)}${roleIcon(c.role)}</div>
-          <div class="sub">${esc(GAME.roles[c.role])}</div>
+          <div class="sub">${id==='kimberly'?'Die Himmelsbrecherin':esc(GAME.roles[c.role])}</div>
           <div class="nm">${esc(c.name)}</div>
           <div class="pw ol-gold">${crest}${h.power ? fmt(h.power) : '–'}</div>
           <div style="margin-top:4px">${starsHtml(num(h.stars), num(h.starStep))}</div>
@@ -1146,6 +1177,7 @@
     }
     load();
     loadImages();
+    document.addEventListener('error', e => { if(e.target instanceof HTMLImageElement && (e.target.classList.contains('pic') || e.target.classList.contains('gear-art'))) { e.target.style.display='none'; if(e.target.classList.contains('pic') && e.target.parentElement?.classList.contains('hero-card')) { const fallback=document.createElement('span'); fallback.className='bust'; fallback.textContent=e.target.parentElement.getAttribute('aria-label')||''; e.target.parentElement.prepend(fallback); } } },true);
     images = safeImages(images);
     if (!(await initCloud())) { $('#app').textContent = 'Cloud-Daten konnten nicht geladen werden. Bitte Seite neu laden oder abmelden.'; return; }
     $('#bulkFile').addEventListener('change', e => { const f = Array.from(e.target.files || []); e.target.value = ''; if (f.length) bulkUpload(f); });
