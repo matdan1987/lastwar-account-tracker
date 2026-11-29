@@ -663,14 +663,21 @@
   }
 
   // ---------- Drohne
+  function featureArt(name, cls='feature-icon') {
+    return '<img class="'+cls+'" src="assets/ui/'+name+'.webp" alt="" loading="lazy">';
+  }
+  function featureStage(name, label, value, caption) {
+    return '<figure class="feature-stage">'+featureArt(name,'feature-model')+'<figcaption><strong>'+esc(label)+'</strong><span>'+esc(value)+'</span><small>'+esc(caption)+'</small></figcaption></figure>';
+  }
   function renderDrone() {
     const d = state.drone;
     const chipOpts = GAME.drone.chipRarities.map((r, i) => ({ value: i, label: r }));
     const boost = num(d.boost);
     return `
       <div class="section-head"><h2>Taktische Drohne</h2><p>Wirkt auf alle Truppen – Komponenten möglichst gleichmäßig halten.</p></div>
+      ${featureStage('drone-model','Taktische Drohne',known(d.level)?'Lv. '+d.level:'Level offen','Spielgrafik · beispielhafte Modellansicht')}
       <div class="card">
-        <h3>Basis</h3>
+        <h3 class="icon-heading">${featureArt('drone-system-exp')} Basis & Kampffortschritt</h3>
         <div class="field-row">
           ${field('Drohnen-Level', numInput('drone.level', d.level, { min: 1 }))}
           ${field('Kampffortschritt', numInput('drone.boost', d.boost, { rerender: 'drone' }))}
@@ -681,6 +688,12 @@
       <div class="card">
         <h3>Komponenten</h3>
         <div class="field-row">${GAME.drone.components.map(c => field(c.label, `<div class="resource-input">${uiIcon('drone-'+c.id)}${numInput(`drone.components.${c.id}`, d.components[c.id])}</div>`)).join('')}</div>
+      </div>
+      <div class="card chip-art-card">
+        <h3>Fähigkeits-Chips</h3>
+        <div class="chip-quality-legend">${[['blue','Selten'],['purple','Episch'],['gold','Legendär']].map(([key,label])=>`<div>${featureArt('drone-chest-'+key)}<span>${label}</span></div>`).join('')}</div>
+        <p class="note">Originale Chip-Truhen der drei Qualitäten.</p>
+        <figure class="feature-reference"><img src="assets/ui/drone-chip-reference.webp" alt="Beispiel für originale Fähigkeits-Chips" loading="lazy"><figcaption>Spielreferenz · keine Anzeige deiner ausgerüsteten Chips</figcaption></figure>
       </div>
       ${Object.keys(GAME.types).map(t => `
         <div class="card">
@@ -708,6 +721,7 @@
     const deployable = num(g.bond) >= GAME.gorilla.deployRank;
     return `
       <div class="section-head"><h2>Overlord-Gorilla</h2><p>Einsatzbereit ab „${esc(GAME.gorilla.bondRanks[GAME.gorilla.deployRank])}“.</p></div>
+      ${featureStage('gorilla-model','Overlord-Gorilla',g.unlocked?(known(g.power)?fmt(g.power)+' Kampfkraft':'Freigeschaltet'):'Noch nicht freigeschaltet','Spielgrafik · beispielhafte Modellansicht')}
       <div class="card"><label class="check" style="justify-content:center"><input type="checkbox" data-bind="gorilla.unlocked" data-type="bool" data-rerender="gorilla" ${g.unlocked ? 'checked' : ''}> Gorilla freigeschaltet</label></div>
       <div class="${g.unlocked ? '' : 'hidden'}">
         <div class="card">
@@ -723,11 +737,12 @@
         <div class="card">
           <h3>Spezialtraining</h3>
           <div class="card-sub">Für den Einsatz: jeder Zweig Lv. ${GAME.gorilla.deployTraining}.</div>
-          <div class="field-row">${GAME.gorilla.trainingTracks.map(t => field(t.label, numInput(`gorilla.training.${t.id}`, g.training[t.id], { rerender: 'gorilla' }))).join('')}</div>
+          <div class="field-row">${GAME.gorilla.trainingTracks.map(t => field(t.label, `<div class="resource-input">${featureArt('gorilla-training-'+t.id)}${numInput(`gorilla.training.${t.id}`, g.training[t.id], { rerender: 'gorilla' })}</div>`)).join('')}</div>
           ${GAME.gorilla.trainingTracks.map(t => progressRow(t.label.split(' ')[0], num(g.training[t.id]) / GAME.gorilla.deployTraining)).join('')}
         </div>
         <div class="card">
           <h3 class="icon-heading">${uiIcon('overlord-skill')} Fähigkeiten</h3>
+          <figure class="feature-reference"><img src="assets/ui/gorilla-skill-reference.webp" alt="Originale Gorilla-Fähigkeitssymbole" loading="lazy"><figcaption>Spielreferenz · einzelne Fähigkeiten noch nicht zugeordnet</figcaption></figure><p class="icon-heading note">${featureArt('overlord-universal-shard')} Universelle Overlord-Splitter</p>
           <div class="field-row">${Array.from({ length: GAME.gorilla.skillCount }, (_, i) => field(`Fähigkeit ${i + 1}`, numInput(`gorilla.skills.${i}`, (g.skills || [])[i]))).join('')}</div>
         </div>
         <div class="card">
@@ -1226,8 +1241,8 @@
   async function init() {
     try {
       const [g, h] = await Promise.all([
-        fetch('data/game-20261129-r7.json', { cache: 'no-cache' }).then(r => r.json()),
-        fetch('data/heroes-20261129-r7.json', { cache: 'no-cache' }).then(r => r.json())
+        fetch('data/game-20261129-r8.json', { cache: 'no-cache' }).then(r => r.json()),
+        fetch('data/heroes-20261129-r8.json', { cache: 'no-cache' }).then(r => r.json())
       ]);
       GAME = g; BASE_HEROES = h.heroes;
     } catch (e) {

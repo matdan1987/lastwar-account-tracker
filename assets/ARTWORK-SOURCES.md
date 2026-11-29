@@ -150,3 +150,18 @@ Die Spielgrafiken gehören ihren jeweiligen Rechteinhabern. Dieses Projekt ist e
 - assets/heroes/kimberly-awakened.webp: https://lastwarhub.com/img/heroes/awakening-before-after.webp
 - assets/heroes/dva-awakened.webp: https://lastwarhub.com/img/heroes/awakening-before-after.webp
 - assets/heroes/tesla-awakened.webp: https://lastwarhub.com/img/heroes/awakening-before-after.webp
+
+## R8 – Drohne und Overlord
+
+- assets/ui/drone-model.webp: https://lastwar-tutorial.com/wp-content/uploads/2026/02/drohne-2.png
+- assets/ui/gorilla-model.webp: https://www.lastwartutorial.com/wp-content/uploads/2024/11/image-337.png
+- assets/ui/gorilla-training-attack.webp: https://lastwargame.online/wp-content/uploads/2026/01/joint-attack.webp
+- assets/ui/gorilla-training-defense.webp: https://lastwargame.online/wp-content/uploads/2026/01/defense-support.webp
+- assets/ui/gorilla-training-survival.webp: https://lastwargame.online/wp-content/uploads/2026/01/survival-training.webp
+- assets/ui/drone-chip-reference.webp: https://lastwar-tutorial.com/wp-content/uploads/2025/09/chip-labor-3.png
+- assets/ui/gorilla-skill-reference.webp: https://lastwar-tutorial.com/wp-content/uploads/2025/11/overlord-faehigkeit.png
+- assets/ui/drone-chest-blue.webp: https://www.lastwartutorial.com/wp-content/uploads/2024/05/drone-chip-chest-rare.png
+- assets/ui/drone-chest-purple.webp: https://www.lastwartutorial.com/wp-content/uploads/2024/05/drone-chip-chest-epic.png
+- assets/ui/drone-chest-gold.webp: https://www.lastwartutorial.com/wp-content/uploads/2024/05/drone-chip-chest-legendary.png
+- assets/ui/overlord-universal-shard.webp: https://www.lastwartutorial.com/wp-content/uploads/2024/12/overloard-universal-shard.png
+- assets/ui/drone-system-exp.webp: https://lastwargame.online/wp-content/uploads/2025/01/karta-opyta-boevoj-sistemy-drona.webp
