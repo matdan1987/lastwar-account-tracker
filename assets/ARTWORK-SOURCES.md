@@ -131,3 +131,22 @@ Die Spielgrafiken gehören ihren jeweiligen Rechteinhabern. Dieses Projekt ist e
 - assets/gear/radar-2.png: https://img.game8.jp/9602871/3a40ec8d50b65a12b60171ae035c47c5.png/show
 - assets/gear/radar-1.png: https://img.game8.jp/9602873/95ca9c92d22f8d7d4ef7c62b3276853f.png/show
 - assets/gear/radar-5.png: https://img.game8.jp/9617016/8035f68fd74a665b68b6306c52ba3b2e.png/show
+
+## R7 – Zustandsabhängige Heldenporträts
+- assets/heroes/kimberly-ew30.webp: https://lastwarhub.com/img/heroes/ew-before-after.webp
+- assets/heroes/kimberly-standard.webp: https://lastwarhub.com/img/heroes/ew-before-after.webp
+- assets/heroes/dva-ew30.webp: https://lastwarhub.com/img/heroes/ew-before-after.webp
+- assets/heroes/dva-standard.webp: https://lastwarhub.com/img/heroes/ew-before-after.webp
+- assets/heroes/tesla-ew30.webp: https://lastwarhub.com/img/heroes/ew-before-after.webp
+- assets/heroes/tesla-standard.webp: https://lastwarhub.com/img/heroes/ew-before-after.webp
+- assets/heroes/murphy-ew30.webp: https://lastwarhub.com/img/heroes/ew-before-after.webp
+- assets/heroes/murphy-standard.webp: https://lastwarhub.com/img/heroes/ew-before-after.webp
+- assets/heroes/carlie-ew30.webp: https://lastwarhub.com/img/heroes/ew-before-after.webp
+- assets/heroes/carlie-standard.webp: https://lastwarhub.com/img/heroes/ew-before-after.webp
+- assets/heroes/swift-ew30.webp: https://lastwarhub.com/img/heroes/ew-before-after.webp
+- assets/heroes/swift-standard.webp: https://lastwarhub.com/img/heroes/ew-before-after.webp
+- assets/heroes/marshall-ew30.webp: https://lastwarhub.com/img/heroes/ew-before-after.webp
+- assets/heroes/marshall-standard.webp: https://lastwarhub.com/img/heroes/ew-before-after.webp
+- assets/heroes/kimberly-awakened.webp: https://lastwarhub.com/img/heroes/awakening-before-after.webp
+- assets/heroes/dva-awakened.webp: https://lastwarhub.com/img/heroes/awakening-before-after.webp
+- assets/heroes/tesla-awakened.webp: https://lastwarhub.com/img/heroes/awakening-before-after.webp

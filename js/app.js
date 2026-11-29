@@ -69,11 +69,17 @@
     try { localStorage.setItem(IMG_KEY, JSON.stringify(images)); return true; }
     catch (e) { toast('Speicher voll – Bild nicht gespeichert'); return false; }
   }
+  function heroRarity(c,h={}) { return h.rarity || c.rarity; }
+  function skinChoice(c,h={}) {
+    if(c.awaken && (h.awakened === true || num(h.awaken)>0)) return {src:c.awakenedPortrait || c.exclusivePortrait || c.standardPortrait || c.portrait, label:c.awakenedPortrait?'Erwacht':'Erwacht · Originalbild fehlt'};
+    if(c.promotionSeason && heroRarity(c,h)==='UR') return {src:c.promotedPortrait || c.portrait,label:c.promotedPortrait?'UR-befördert':'UR-befördert · Originalbild fehlt'};
+    if(c.exclusivePortrait && num(h.ew)>=c.exclusivePortraitLevel) return {src:c.exclusivePortrait,label:'Exklusivwaffe Lv. '+c.exclusivePortraitLevel};
+    return {src:c.standardPortrait || c.portrait,label:'Standard'};
+  }
   const portraitUrl = id => {
     const c=catMap()[id];
     if(!c) return '';
-    const rar=state.heroes[id]?.rarity || c.rarity;
-    return images[id] || (rar==='UR' && c.promotedPortrait ? c.promotedPortrait : c.portrait) || '';
+    return images[id] || skinChoice(c,state.heroes[id]||{}).src || '';
   };
   const pic = id => {
     const src=portraitUrl(id);
@@ -468,14 +474,14 @@
   function heroCard(c) {
     const h = state.heroes[c.id] || {};
     const owned = h.owned;
-    const rar = h.rarity || c.rarity;
+    const rar = heroRarity(c,h);
     const sq = squadOf(c.id);
     return `
       <button class="hero-card rar-${esc(rar)} ${owned ? '' : 'unowned'} ${portraitUrl(c.id) ? 'has-pic' : ''}" data-action="hero" data-id="${esc(c.id)}" aria-label="${esc(c.name)}">
         ${portraitUrl(c.id) ? pic(c.id) : `<span class="bust">${bust(c.name.charAt(0))}</span>`}
         <span class="role-ic" title="${esc(GAME.roles[c.role])}">${roleIcon(c.role)}</span>
         ${owned && sq >= 0 ? `<span class="squad-no">${sq + 1}</span>` : ''}
-        <span class="name">${esc(c.name)}</span>${num(h.awaken)>0 ? `<span class="awaken-marker" title="Erwacht">✦</span>` : ''}
+        <span class="name">${esc(c.name)}</span>${(h.awakened===true || num(h.awaken)>0) ? `<span class="awaken-marker" title="Erwacht">✦</span>` : ''}
         <span class="lvl">${typeIcon(c.type, owned && (h.ewOwned || num(h.ew) > 0))}${owned ? `Lv.${num(h.level) || 1}` : ''}</span>
         <span class="foot">${owned ? starsHtml(num(h.stars), num(h.starStep)) : '<span class="add">+ erfassen</span>'}</span>
       </button>`;
@@ -499,7 +505,7 @@
     const c = catMap()[id];
     const h = ensureHero(id);
     const base = `heroes.${id}`;
-    const rar = h.rarity || c.rarity;
+    const rar = heroRarity(c,h);
     const hasEw = h.ewOwned || num(h.ew) > 0;
     const tabs = [['attr', 'Attribute'], ['skills', 'Fähigkeiten'], ['rank', 'Rang'], ['ew', 'Exklusive Waffen']];
     if(c.awaken) tabs.push(['awaken','Erwachen']);
@@ -507,7 +513,7 @@
     let body = '';
 
     if (heroTab === 'attr') {
-      const rarOpts = [{ value: '', label: `Standard (${c.rarity})` }, { value: 'SR', label: 'SR' }, { value: 'SSR', label: 'SSR' }, { value: 'UR', label: 'UR' }];
+      const rarOpts = c.promotionSeason ? [{value:'SSR',label:'SSR – vor Beförderung'},{value:'UR',label:'UR – befördert (Saison '+c.promotionSeason+')'}] : [{value:c.rarity,label:c.rarity}];
       const gearOpts = [{ value: '', label: '? unbekannt' }].concat([0,5,1,2,3,4].map(i => ({ value: i, label: GAME.gear.rarities[i] })));
       const tiles = GAME.gear.slots.map(s => {
         const g = h.gear[s.id];
@@ -539,7 +545,7 @@
           <div class="field-row">
             ${field('Level', numInput(`${base}.level`, h.level, { min: 1, max: GAME.hero.maxLevel, rerender: 'hero' }))}
             ${field('Kampfkraft', numInput(`${base}.power`, h.power, { rerender: 'hero' }))}
-            ${field('Seltenheit', select(`${base}.rarity`, h.rarity, rarOpts, { rerender: 'hero' }))}
+            ${field('Seltenheit', select(`${base}.rarity`, rar, rarOpts, { rerender: 'hero' }))}
           </div>
           ${field('Notiz', `<textarea rows="2" data-bind="${base}.note" data-type="str" placeholder="z. B. Splitter-Plan">${esc(h.note)}</textarea>`)}
         </div>`;
@@ -548,9 +554,9 @@
         const v = h.skills[i];
         const max = known(v) && num(v) >= GAME.hero.maxSkill;
         return `<div class="skill">
-          <div class="skill-ic ${max ? 'max' : ''}">${(i===3 && num(h.awaken)>0 ? '✦' : uiIcon('skill-'+id+'-'+(i+1),'skill-original')) || i+1}</div>
+          <div class="skill-ic ${max ? 'max' : ''}">${(i===3 && (h.awakened===true || num(h.awaken)>0) ? '✦' : uiIcon('skill-'+id+'-'+(i+1),'skill-original')) || i+1}</div>
           <div>
-            <div class="sn">${esc(i===3 && num(h.awaken)>0 ? "Erwachte Fähigkeit" : l)} <span class="sl">Lv.${known(v) ? num(v) : '?'}<small>/${GAME.hero.maxSkill}</small></span></div>
+            <div class="sn">${esc(i===3 && (h.awakened===true || num(h.awaken)>0) ? "Erwachte Fähigkeit" : l)} <span class="sl">Lv.${known(v) ? num(v) : '?'}<small>/${GAME.hero.maxSkill}</small></span></div>
             ${numInput(`${base}.skills.${i}`, v, { min: 1, max: GAME.hero.maxSkill, rerender: 'hero', placeholder: 'Level' })}
           </div>
         </div>`;
@@ -591,14 +597,14 @@
         [num(h.ew)>=GAME.hero.ewAwakenGate,'Exklusivwaffe Lv. '+GAME.hero.ewAwakenGate],
         [num(h.awakeningShards)>=GAME.hero.awakenShardGate,GAME.hero.awakenShardGate+' Erwachen-Splitter']
       ];
-      const active=num(h.awaken)>0;
+      const active=h.awakened===true || num(h.awaken)>0;
       const ready=requirements.every(r=>r[0]);
       body=`${art}<div class="card awakening">
-        <h3 class="icon-heading">${uiIcon('awakening-'+id) || '✦'} Helden-Erwachen</h3><div class="awaken-state ${active||ready?'ok':'warn'}">${active?'Erwacht':ready?'Voraussetzungen erfasst':'Noch nicht bereit'}</div>
+        <h3 class="icon-heading">${uiIcon('awakening-'+id) || '✦'} Helden-Erwachen</h3><label class="check"><input type="checkbox" data-bind="${base}.awakened" data-type="bool" data-rerender="hero" ${active?'checked':''}> Erwachen im Spiel freigeschaltet</label><div class="awaken-state ${active||ready?'ok':'warn'}">${active?'Erwacht':ready?'Voraussetzungen erfasst':'Noch nicht bereit'}</div>
         <div class="rows">${requirements.map(([yes,label])=>`<div class="row"><span>${esc(label)}</span><span class="${yes?'ok':'warn'}">${yes?'✓':'–'}</span></div>`).join('')}</div>
         ${field('Vorhandene Erwachen-Splitter',numInput(`${base}.awakeningShards`,h.awakeningShards,{min:0,rerender:'hero'}))}
         <div class="awaken-progress"><span style="width:${clamp(num(h.awakeningShards)/GAME.hero.awakenShardGate*100,0,100)}%"></span></div>
-        ${field('Erwachen-Sterne (0 = nicht erwacht)',numInput(`${base}.awaken`,h.awaken,{min:0,max:GAME.hero.maxAwaken,rerender:'hero'}))}
+        ${field('Erwachen-Sterne (0–5)',numInput(`${base}.awaken`,h.awaken,{min:0,max:GAME.hero.maxAwaken,rerender:'hero'}))}
         ${["kimberly","dva","tesla"].includes(id) ? '<figure class="awakening-reference"><img src="assets/ui/awakening-comparison.png" alt="Kimberly, DVA und Tesla vor und nach dem Erwachen" loading="lazy"><figcaption>Spielreferenz: Kimberly, DVA und Tesla vor und nach dem Erwachen</figcaption></figure>' : ''}<p class="note">Erwachen ersetzt die vierte Fähigkeit (Expertise) und übernimmt deren Effekte. Die Freischaltung erfolgt je nach Saisonwoche. Werte werden manuell aus dem Spiel übernommen.</p>
       </div>`;
     } else {
@@ -615,7 +621,7 @@
         <div class="hero-meta">
           <div class="ics"><span class="rar-logo ${esc(rar)}">${esc(rar)}</span>${typeIcon(c.type, hasEw)}${roleIcon(c.role)}</div>
           <div class="sub">${id==='kimberly'?'Die Himmelsbrecherin':esc(GAME.roles[c.role])}</div>
-          <div class="nm">${esc(c.name)}</div>
+          <div class="nm">${esc(c.name)}</div><div class="skin-label">${esc(images[id] ? "Eigenes Bild" : skinChoice(c,h).label)}</div>
           <div class="pw ol-gold">${crest}${h.power ? fmt(h.power) : '–'}</div>
           <div style="margin-top:4px">${starsHtml(num(h.stars), num(h.starStep))}</div>
         </div>
@@ -1139,6 +1145,8 @@
         else if (![3,4].includes(num(g.r))) val=0;
       }
     }
+    if (/^heroes\.[^.]+\.awakened$/.test(path) && val===false) setPath(state,path.replace(/\.awakened$/,'.awaken'),0);
+    if (/^heroes\.[^.]+\.awaken$/.test(path) && num(val)>0) setPath(state,path.replace(/\.awaken$/,'.awakened'),true);
     setPath(state, path, val);
     save();
     if (path.startsWith('profile.')) renderHeader();
@@ -1218,8 +1226,8 @@
   async function init() {
     try {
       const [g, h] = await Promise.all([
-        fetch('data/game-20261129-r6.json', { cache: 'no-cache' }).then(r => r.json()),
-        fetch('data/heroes-20261129-r6.json', { cache: 'no-cache' }).then(r => r.json())
+        fetch('data/game-20261129-r7.json', { cache: 'no-cache' }).then(r => r.json()),
+        fetch('data/heroes-20261129-r7.json', { cache: 'no-cache' }).then(r => r.json())
       ]);
       GAME = g; BASE_HEROES = h.heroes;
     } catch (e) {

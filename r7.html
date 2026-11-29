@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2f3655">
+  <meta name="description" content="Persönlicher Account-Tracker für Last War: Survival – Helden, Ausrüstung, Drohne, Overlord-Gorilla und Fokus-Empfehlungen.">
+  <title>Last War Account-Tracker</title>
+  <link rel="apple-touch-icon" href="assets/ui/app-icon.png">
+  <link rel="icon" href="assets/ui/app-icon.png" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest?v=original-icons-20261129">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Lilita+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style-20261129-r7.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="titlebar">
+      <div class="brand">
+        <div class="avatar" id="avatar"><img src="assets/ui/app-icon.png" alt="Last War"></div>
+        <div style="min-width:0">
+          <div class="brand-title" id="brandTitle">Commander</div>
+          <div class="brand-sub" id="brandSub">Last War: Survival · Account-Tracker</div>
+        </div>
+      </div>
+      <div class="power ol-gold" title="Gesamt-Kampfkraft">
+        <svg class="crest" viewBox="0 0 26 22" aria-hidden="true"><path d="M2 3l5 2 6-4 6 4 5-2-2 10c-1 5-5 8-9 9-4-1-8-4-9-9z" fill="#ffb21f" stroke="#7a3e00" stroke-width="1.6"/><path d="M7 7l12 9M19 7L7 16" stroke="#c2410c" stroke-width="2.6" stroke-linecap="round"/><path d="M7 7l12 9M19 7L7 16" stroke="#ffe680" stroke-width="1.1" stroke-linecap="round"/></svg>
+        <span id="powerTop">–</span>
+      </div>
+    </div>
+    <div class="ticker"><div class="ticker-inner" id="ticker">Willkommen, Commander!</div></div>
+  </header>
+
+  <section class="cloud-bar" aria-label="Cloud-Account" style="padding:8px 12px;background:#252b41">
+    <div id="cloudStatus" role="status" style="font-size:13px">Cloud wird geprüft …</div>
+    <form id="cloudForm" style="display:flex;flex-wrap:wrap;gap:6px" autocomplete="on">
+      <input id="cloudEmail" type="email" placeholder="E-Mail" aria-label="E-Mail" autocomplete="email" required style="min-width:120px;flex:1;background:#38476e;border:1px solid #7790b9;padding:5px">
+      <input id="cloudPassword" type="password" placeholder="Passwort" aria-label="Passwort" autocomplete="current-password" required style="min-width:100px;flex:1;background:#38476e;border:1px solid #7790b9;padding:5px">
+      <button class="btn small" type="submit">Anmelden</button>
+      <button class="btn small grey" type="button" id="cloudRegister">Registrieren</button>
+    </form>
+    <button class="btn small" id="cloudRetry" type="button" hidden>Erneut speichern</button>
+    <button class="btn small grey" id="cloudLogout" type="button" hidden>Abmelden</button>
+  </section>
+  <style>#cloudForm[hidden],#cloudRetry[hidden],#cloudLogout[hidden]{display:none!important}</style>
+  <main id="app">
+    <section class="view" data-view="overview"></section>
+    <section class="view" data-view="heroes"></section>
+    <section class="view" data-view="squads"></section>
+    <section class="view" data-view="drone"></section>
+    <section class="view" data-view="gorilla"></section>
+    <section class="view" data-view="more"></section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="overview"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke-linecap="round"/></svg></span><span>Fokus</span></button>
+    <button data-tab="heroes"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.6"/><path d="M3.5 21c.6-4.6 4-7.5 8.5-7.5s7.9 2.9 8.5 7.5z"/></svg></span><span>Helden</span></button>
+    <button data-tab="squads"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3.5v6c0 5-3.4 9-8 10.5C7.4 20.5 4 16.5 4 11.5v-6z"/></svg></span><span>Truppen</span></button>
+    <button data-tab="drone"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor"/><path d="M9.5 9.5 6 6M14.5 9.5 18 6M9.5 14.5 6 18M14.5 14.5 18 18M2.5 6h7M14.5 6h7M2.5 18h7M14.5 18h7"/></svg></span><span>Drohne</span></button>
+    <button data-tab="gorilla"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="15.5" rx="5.5" ry="4.5"/><circle cx="5.5" cy="9.5" r="2.4"/><circle cx="9.5" cy="5.5" r="2.4"/><circle cx="14.5" cy="5.5" r="2.4"/><circle cx="18.5" cy="9.5" r="2.4"/></svg></span><span>Gorilla</span></button>
+    <button data-tab="more"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4.5" width="18" height="3" rx="1.5"/><rect x="3" y="10.5" width="18" height="3" rx="1.5"/><rect x="3" y="16.5" width="18" height="3" rx="1.5"/></svg></span><span>Mehr</span></button>
+  </nav>
+
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <aside class="sheet" id="sheet" hidden aria-modal="true" role="dialog"></aside>
+  <div class="toast" id="toast" hidden></div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <input type="file" id="imgFile" accept="image/*" hidden>
+  <input type="file" id="bulkFile" accept="image/*" multiple hidden>
+  <input type="file" id="shotFile" accept="image/*" hidden>
+  <div class="cropper" id="cropper" hidden></div>
+  <span id="saveState" hidden></span>
+
+  <script src="js/recommend-20261129-r7.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="js/app-20261129-r7.js"></script>
+<div id="buildVersion" style="position:fixed;right:5px;bottom:calc(76px + env(safe-area-inset-bottom));font:10px sans-serif;color:#dce7ff;background:#26344f;padding:2px 5px;border-radius:4px;pointer-events:none;z-index:5">Grafik-Update R7</div>
+</body>
+</html>

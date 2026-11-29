@@ -572,3 +572,5 @@ hr.sep { border: 0; border-top: 1px solid rgba(255,255,255,.12); margin: 12px 0;
 .gear-empty{height:76px;display:grid;place-items:center;font-size:30px;color:#c0c6d6}
 .gear-no-rank{font-size:12px;min-height:32px;display:flex;align-items:center;justify-content:center;text-align:center}
 .gear-tile.g0 .pips,.gear-tile.g1 .pips,.gear-tile.g2 .pips,.gear-tile.g5 .pips{visibility:hidden}
+
+.skin-label{font-size:12px;color:#acd8ff;font-weight:700;margin:3px 0;line-height:1.2}

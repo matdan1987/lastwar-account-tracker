@@ -1,0 +1,354 @@
+{
+  "_info": "Spielregeln & Gewichte für die Empfehlungen. Alles hier darf angepasst werden – die App liest die Datei beim Start.",
+  "season": {
+    "awakenFrom": 6,
+    "name": "Saison 6 – Lost Rainforest",
+    "note": "Erwachen: Saison 6 (Kimberly, DVA, Tesla), Saison 7 (Murphy, Carlie, McGregor). Freischaltung im Spiel erfolgt schrittweise. Voraussetzung: 5 Sterne, Exklusivwaffe mindestens Lv. 20 und 50 Erwachen-Splitter."
+  },
+  "types": {
+    "tank": {
+      "label": "Panzer",
+      "short": "PZ",
+      "color": "#22d3ee"
+    },
+    "air": {
+      "label": "Flugzeug",
+      "short": "FL",
+      "color": "#a78bfa"
+    },
+    "missile": {
+      "label": "Rakete",
+      "short": "RK",
+      "color": "#f472b6"
+    }
+  },
+  "roles": {
+    "attack": "Angriff",
+    "defense": "Verteidigung",
+    "support": "Unterstützung"
+  },
+  "tierScore": {
+    "SS": 5,
+    "S": 4,
+    "A": 3,
+    "B": 2,
+    "C": 1
+  },
+  "formationBonus": [
+    {
+      "pattern": "5 gleich",
+      "bonus": 20
+    },
+    {
+      "pattern": "4 gleich",
+      "bonus": 15
+    },
+    {
+      "pattern": "3 + 2",
+      "bonus": 10
+    },
+    {
+      "pattern": "3 gleich",
+      "bonus": 5
+    }
+  ],
+  "gear": {
+    "slots": [
+      {
+        "id": "gun",
+        "label": "Kanone"
+      },
+      {
+        "id": "chip",
+        "label": "Datenchip"
+      },
+      {
+        "id": "armor",
+        "label": "Panzerung"
+      },
+      {
+        "id": "radar",
+        "label": "Radar"
+      }
+    ],
+    "rarities": [
+      "Keine Ausrüstung",
+      "SR – Blau (M3)",
+      "SSR – Lila (M4)",
+      "UR – Gold (M5)",
+      "MR – Mythisch (Rot, M6)",
+      "R – Grün (M2)"
+    ],
+    "maxLevel": 40,
+    "maxStars": 5,
+    "priorityByRole": {
+      "attack": [
+        "gun",
+        "chip",
+        "radar",
+        "armor"
+      ],
+      "defense": [
+        "armor",
+        "radar",
+        "gun",
+        "chip"
+      ],
+      "support": [
+        "gun",
+        "radar",
+        "chip",
+        "armor"
+      ]
+    },
+    "promotion": [
+      {
+        "to": 1,
+        "legendary": 5
+      },
+      {
+        "to": 2,
+        "legendary": 10
+      },
+      {
+        "to": 3,
+        "legendary": 15
+      },
+      {
+        "to": 4,
+        "legendary": 20
+      },
+      {
+        "to": 5,
+        "mythic": 10
+      }
+    ],
+    "rarityOrder": [
+      0,
+      5,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "hero": {
+    "maxLevel": 200,
+    "maxStars": 5,
+    "starSteps": 4,
+    "skillCount": 4,
+    "skillLabels": [
+      "Auto-Angriff",
+      "Taktik",
+      "Passiv",
+      "Expertise"
+    ],
+    "maxSkill": 40,
+    "ewAwakenGate": 20,
+    "maxEw": 50,
+    "maxAwaken": 5,
+    "ewSkillCount": 3,
+    "awakenShardGate": 50
+  },
+  "drone": {
+    "components": [
+      {
+        "id": "radar",
+        "label": "Radar"
+      },
+      {
+        "id": "turbo",
+        "label": "Turbotriebwerk"
+      },
+      {
+        "id": "armor",
+        "label": "Außenpanzerung"
+      },
+      {
+        "id": "scope",
+        "label": "Wärmebildvisier"
+      },
+      {
+        "id": "fuel",
+        "label": "Brennstoffzelle"
+      },
+      {
+        "id": "missile",
+        "label": "Luft-Rakete"
+      }
+    ],
+    "levelMilestones": [
+      30,
+      50,
+      70,
+      90,
+      110,
+      150
+    ],
+    "boostUnlocks": [
+      {
+        "at": 10,
+        "label": "1. Skill-Chip-Set"
+      },
+      {
+        "at": 150,
+        "label": "2. Skill-Chip-Set"
+      },
+      {
+        "at": 300,
+        "label": "3. Skill-Chip-Set"
+      }
+    ],
+    "chipSlots": [
+      {
+        "id": "initial",
+        "label": "Initial"
+      },
+      {
+        "id": "attack",
+        "label": "Angriff"
+      },
+      {
+        "id": "interference",
+        "label": "Störung"
+      },
+      {
+        "id": "defense",
+        "label": "Verteidigung"
+      }
+    ],
+    "chipRarities": [
+      "leer",
+      "Blau",
+      "Lila",
+      "Gold"
+    ]
+  },
+  "gorilla": {
+    "bondRanks": [
+      "Kein Rang",
+      "Neuer Partner I",
+      "Neuer Partner II",
+      "Neuer Partner III",
+      "Neuer Partner IV",
+      "Neuer Partner V",
+      "Neuer Partner VI",
+      "Neuer Partner VII",
+      "Neuer Partner VIII",
+      "Neuer Partner IX",
+      "Neuer Partner X",
+      "Rookie-Partner I",
+      "Rookie-Partner II",
+      "Rookie-Partner III",
+      "Rookie-Partner IV",
+      "Rookie-Partner V",
+      "Rookie-Partner VI",
+      "Rookie-Partner VII",
+      "Rookie-Partner VIII",
+      "Rookie-Partner IX",
+      "Rookie-Partner X",
+      "Höher als Rookie-Partner X"
+    ],
+    "deployRank": 11,
+    "trainingTracks": [
+      {
+        "id": "attack",
+        "label": "Gemeinsamer Angriff"
+      },
+      {
+        "id": "defense",
+        "label": "Verteidigungs-Support"
+      },
+      {
+        "id": "survival",
+        "label": "Überleben (HP)"
+      }
+    ],
+    "deployTraining": 100,
+    "skillCount": 4,
+    "promotionCost": {
+      "certificates": 1800,
+      "guidebooks": 300000,
+      "bondBadges": 24
+    }
+  },
+  "resources": [
+    {
+      "id": "urShards",
+      "label": "Universal-UR-Splitter"
+    },
+    {
+      "id": "skillMedals",
+      "label": "Skill-Medaillen"
+    },
+    {
+      "id": "legBlueprints",
+      "label": "Legendäre Blaupausen"
+    },
+    {
+      "id": "mythBlueprints",
+      "label": "Mythische Blaupausen"
+    },
+    {
+      "id": "ore",
+      "label": "Aufwertungs-Erz"
+    },
+    {
+      "id": "ewMaterial",
+      "label": "Exklusivwaffen-Material"
+    },
+    {
+      "id": "droneParts",
+      "label": "Drohnenteile"
+    },
+    {
+      "id": "combatData",
+      "label": "Kampfdaten"
+    },
+    {
+      "id": "chipBasic",
+      "label": "Basis-Chipmaterial"
+    },
+    {
+      "id": "chipPremium",
+      "label": "Premium-Chipmaterial"
+    },
+    {
+      "id": "guidebooks",
+      "label": "Trainingsbücher (Gorilla)"
+    },
+    {
+      "id": "certificates",
+      "label": "Trainingszertifikate (Gorilla)"
+    },
+    {
+      "id": "bondBadges",
+      "label": "Bindungsabzeichen (Gorilla)"
+    }
+  ],
+  "weights": {
+    "squadIncomplete": 100,
+    "awakenReady": 90,
+    "gorillaAssign": 85,
+    "gorillaDeploy": 75,
+    "formationPurity": 70,
+    "ewToGate": 60,
+    "gearRarity": 60,
+    "gearPromote": 55,
+    "droneChipsMain": 55,
+    "heroStars": 50,
+    "droneBoostUnlock": 50,
+    "gearLevel": 45,
+    "droneComponents": 45,
+    "heroLevel": 40,
+    "troopTier": 40,
+    "droneMilestone": 38,
+    "heroSkills": 30,
+    "gorillaTraining": 30,
+    "customGoal": 20,
+    "staleData": 15,
+    "hqCap": 48,
+    "ewUnlock": 35,
+    "seasonMissing": 34
+  }
+}

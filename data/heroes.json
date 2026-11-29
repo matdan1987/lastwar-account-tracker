@@ -11,7 +11,11 @@
       "ew": true,
       "awaken": true,
       "portrait": "assets/heroes/kimberly.webp",
-      "awakenSeason": 6
+      "awakenSeason": 6,
+      "standardPortrait": "assets/heroes/kimberly-standard.webp",
+      "exclusivePortrait": "assets/heroes/kimberly-ew30.webp",
+      "exclusivePortraitLevel": 30,
+      "awakenedPortrait": "assets/heroes/kimberly-awakened.webp"
     },
     {
       "id": "marshall",
@@ -22,7 +26,10 @@
       "tier": "SS",
       "ew": true,
       "awaken": false,
-      "portrait": "assets/heroes/marshall.webp"
+      "portrait": "assets/heroes/marshall.webp",
+      "standardPortrait": "assets/heroes/marshall-standard.webp",
+      "exclusivePortrait": "assets/heroes/marshall-ew30.webp",
+      "exclusivePortraitLevel": 30
     },
     {
       "id": "murphy",
@@ -34,7 +41,10 @@
       "ew": true,
       "awaken": true,
       "portrait": "assets/heroes/murphy.webp",
-      "awakenSeason": 7
+      "awakenSeason": 7,
+      "standardPortrait": "assets/heroes/murphy-standard.webp",
+      "exclusivePortrait": "assets/heroes/murphy-ew30.webp",
+      "exclusivePortraitLevel": 30
     },
     {
       "id": "williams",
@@ -52,7 +62,7 @@
       "name": "Mason",
       "type": "tank",
       "role": "attack",
-      "rarity": "UR",
+      "rarity": "SSR",
       "tier": "S",
       "ew": false,
       "awaken": false,
@@ -76,7 +86,7 @@
       "name": "Violet",
       "type": "tank",
       "role": "defense",
-      "rarity": "UR",
+      "rarity": "SSR",
       "tier": "A",
       "ew": false,
       "awaken": false,
@@ -100,7 +110,7 @@
       "name": "Scarlett",
       "type": "tank",
       "role": "defense",
-      "rarity": "UR",
+      "rarity": "SSR",
       "tier": "B",
       "ew": false,
       "awaken": false,
@@ -162,7 +172,11 @@
       "ew": true,
       "awaken": true,
       "portrait": "assets/heroes/dva.webp",
-      "awakenSeason": 6
+      "awakenSeason": 6,
+      "standardPortrait": "assets/heroes/dva-standard.webp",
+      "exclusivePortrait": "assets/heroes/dva-ew30.webp",
+      "exclusivePortraitLevel": 30,
+      "awakenedPortrait": "assets/heroes/dva-awakened.webp"
     },
     {
       "id": "morrison",
@@ -185,7 +199,10 @@
       "ew": true,
       "awaken": true,
       "portrait": "assets/heroes/carlie.webp",
-      "awakenSeason": 7
+      "awakenSeason": 7,
+      "standardPortrait": "assets/heroes/carlie-standard.webp",
+      "exclusivePortrait": "assets/heroes/carlie-ew30.webp",
+      "exclusivePortraitLevel": 30
     },
     {
       "id": "lucius",
@@ -265,7 +282,11 @@
       "ew": true,
       "awaken": true,
       "portrait": "assets/heroes/tesla.webp",
-      "awakenSeason": 6
+      "awakenSeason": 6,
+      "standardPortrait": "assets/heroes/tesla-standard.webp",
+      "exclusivePortrait": "assets/heroes/tesla-ew30.webp",
+      "exclusivePortraitLevel": 30,
+      "awakenedPortrait": "assets/heroes/tesla-awakened.webp"
     },
     {
       "id": "fiona",
@@ -287,7 +308,10 @@
       "tier": "S",
       "ew": true,
       "awaken": false,
-      "portrait": "assets/heroes/swift.webp"
+      "portrait": "assets/heroes/swift.webp",
+      "standardPortrait": "assets/heroes/swift-standard.webp",
+      "exclusivePortrait": "assets/heroes/swift-ew30.webp",
+      "exclusivePortraitLevel": 30
     },
     {
       "id": "adam",
@@ -338,7 +362,7 @@
     },
     {
       "id": "blaz",
-      "name": "Blaz",
+      "name": "Braz",
       "type": "missile",
       "role": "attack",
       "rarity": "SSR",

@@ -103,7 +103,7 @@
       const inMain = squad1.includes(id);
       const s = effStars(h, game);
       const ewKnown = known(h.ew);
-      if (awakenOpen && c.awaken && season >= (c.awakenSeason || game.season.awakenFrom || 6) && N(h.awaken) === 0 && (inMain || c.type === mainType)) {
+      if (awakenOpen && c.awaken && season >= (c.awakenSeason || game.season.awakenFrom || 6) && !h.awakened && N(h.awaken) === 0 && (inMain || c.type === mainType)) {
         if (s >= 5 && ewKnown && N(h.ew) >= gate) {
           push({ cat: 'Erwachen', score: W.awakenReady + (inMain ? 10 : 0), go: { hero: id, tab: 'awaken' },
             title: N(h.awakeningShards) >= (game.hero.awakenShardGate || 50) ? `${c.name} erwachen lassen` : `${c.name}: Erwachen-Splitter sammeln`,
