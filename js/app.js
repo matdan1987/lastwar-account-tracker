@@ -49,23 +49,14 @@
   }
 
   // ---------------------------------------------------------------- icons (eigene Zeichnungen)
+  const uiArt = new Set(["app-icon", "awakening-kimberly", "ew-adam", "ew-carlie", "ew-dva", "ew-kimberly", "ew-lucius", "ew-marshall", "ew-mcgregor", "ew-murphy", "ew-schuyler", "ew-swift", "ew-tesla", "resource-bondBadges", "resource-certificates", "resource-combatData", "resource-droneParts", "resource-ewMaterial", "resource-guidebooks", "resource-legBlueprints", "resource-ore", "resource-skillMedals", "resource-urShards", "role-attack", "role-defense", "role-support", "skill-kimberly-1", "skill-kimberly-2", "skill-kimberly-3", "skill-kimberly-4", "skill-mason-1", "skill-mason-2", "skill-mason-3", "skill-mason-4", "skill-murphy-1", "skill-murphy-2", "skill-murphy-3", "skill-murphy-4", "type-air", "type-missile", "type-tank"]);
+  function uiIcon(id, cls='') {
+    return uiArt.has(id) ? '<img class="game-ui-icon '+cls+'" src="assets/ui/'+id+'.png" alt="" decoding="async">' : '';
+  }
   function typeIcon(t, gold) {
-    const f = gold ? '#ffc93a' : '#ffffff', s = gold ? '#7a3e00' : '#1b2140';
-    const icons = {
-      tank: `<svg viewBox="0 0 34 24"><rect x="3" y="12" width="28" height="9" rx="4.5" fill="${f}" stroke="${s}" stroke-width="1.6"/><circle cx="9" cy="16.5" r="2" fill="${s}"/><circle cx="17" cy="16.5" r="2" fill="${s}"/><circle cx="25" cy="16.5" r="2" fill="${s}"/><path d="M9 12V8.5c0-1.4 1.1-2.5 2.5-2.5h9c1.4 0 2.5 1.1 2.5 2.5V12" fill="${f}" stroke="${s}" stroke-width="1.6"/><rect x="21" y="7" width="11" height="3" rx="1.5" fill="${f}" stroke="${s}" stroke-width="1.4"/></svg>`,
-      missile: `<svg viewBox="0 0 34 24"><path d="M3 13h22l4 4v3H3z" fill="${f}" stroke="${s}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="20" r="2.6" fill="${f}" stroke="${s}" stroke-width="1.5"/><circle cx="23" cy="20" r="2.6" fill="${f}" stroke="${s}" stroke-width="1.5"/><path d="M6 11 22 4l2 3-15 7z" fill="${f}" stroke="${s}" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
-      air: `<svg viewBox="0 0 34 24"><path d="M3 4h28" stroke="${s}" stroke-width="3.4" stroke-linecap="round"/><path d="M3 4h28" stroke="${f}" stroke-width="1.6" stroke-linecap="round"/><path d="M17 4v4" stroke="${s}" stroke-width="2"/><path d="M8 12c0-2.2 2-4 5-4h6c3.5 0 6 2.4 6 5.5S22.5 19 19 19h-6c-3 0-5-2-5-4z" fill="${f}" stroke="${s}" stroke-width="1.6"/><path d="M25 13h5l2-3" fill="none" stroke="${s}" stroke-width="2.4" stroke-linecap="round"/><path d="M25 13h5l2-3" fill="none" stroke="${f}" stroke-width="1" stroke-linecap="round"/><path d="M11 19l-2 3h12l-2-3" fill="none" stroke="${s}" stroke-width="1.6"/></svg>`
-    };
-    return icons[t] || '';
+    return uiIcon('type-'+t,'troop-icon'+(gold?' troop-gold':''));
   }
-  function roleIcon(role) {
-    const inner = {
-      attack: '<path d="M12 7.5l1.6 3.2 3.4.4-2.5 2.4.7 3.4-3.2-1.7-3.2 1.7.7-3.4-2.5-2.4 3.4-.4z" fill="#fff"/><path d="M4.5 9.5c2 .3 3.3 1.2 4 2.6M19.5 9.5c-2 .3-3.3 1.2-4 2.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round" fill="none"/>',
-      defense: '<path d="M12 6.5l5 2v3.5c0 3-2.1 5.3-5 6.3-2.9-1-5-3.3-5-6.3V8.5z" fill="none" stroke="#fff" stroke-width="1.8"/>',
-      support: '<path d="M12 7.5v9M7.5 12h9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>'
-    }[role] || '';
-    return `<svg viewBox="0 0 24 26"><path d="M12 1.5l9.5 3.8v7.4c0 6-4.1 10.4-9.5 12-5.4-1.6-9.5-6-9.5-12V5.3z" fill="#9aa9cf" stroke="#3e4a74" stroke-width="1.5"/><path d="M12 3.6l7.6 3v6.1c0 4.8-3.2 8.4-7.6 9.8-4.4-1.4-7.6-5-7.6-9.8V6.6z" fill="#6d7fb3"/>${inner}</svg>`;
-  }
+  function roleIcon(role) { return uiIcon('role-'+role,'role-icon'); }
   function bust(letter) {
     return `<svg viewBox="0 0 100 110" preserveAspectRatio="xMidYMax meet"><circle cx="50" cy="38" r="22" fill="rgba(255,255,255,.28)"/><path d="M8 110c2-28 20-44 42-44s40 16 42 44z" fill="rgba(255,255,255,.28)"/><text x="50" y="100" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="30" fill="#fff" stroke="#10142a" stroke-width="3" paint-order="stroke">${esc(letter)}</text></svg>`;
   }
@@ -89,7 +80,7 @@
     return src ? '<img class="pic '+(images[id]?'personal-pic':'game-art')+'" src="'+esc(src)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '';
   };
   const gearArt = {gun:'cannon',chip:'chip',armor:'armor',radar:'radar'};
-  const gearImage = id => '<img class="gear-art" alt="" loading="lazy" referrerpolicy="no-referrer" src="assets/gear/'+id+'.png">';
+  const gearImage = id => '<img class="gear-art" alt="" loading="lazy" referrerpolicy="no-referrer" src="https://www.lastwartutorial.com/wp-content/uploads/2024/04/equipment-'+gearArt[id]+'.png">';
 
 
   const crest = '<svg class="crest" viewBox="0 0 26 22"><path d="M2 3l5 2 6-4 6 4 5-2-2 10c-1 5-5 8-9 9-4-1-8-4-9-9z" fill="#ffb21f" stroke="#7a3e00" stroke-width="1.6"/><path d="M7 7l12 9M19 7L7 16" stroke="#c2410c" stroke-width="2.6" stroke-linecap="round"/></svg>';
@@ -301,7 +292,7 @@
     const p = state.profile;
     $('#brandTitle').textContent = p.name || 'Commander';
     $('#brandSub').textContent = [p.server ? `#${p.server}` : '', p.alliance ? `[${p.alliance}]` : '', p.hq ? `HQ ${p.hq}` : '', p.season ? `Saison ${p.season}` : ''].filter(Boolean).join(' · ') || 'Last War: Survival · Account-Tracker';
-    $('#avatar').textContent = (p.name || 'LW').replace(/[^A-Za-zÄÖÜäöü0-9]/g, '').slice(0, 2).toUpperCase() || 'LW';
+    $('#avatar').innerHTML = '<img src="assets/ui/app-icon.png" alt="Last War">';
     $('#powerTop').textContent = p.power ? fmtShort(p.power) : '–';
     const r = LWRecommend.compute(state, catalog(), GAME).list;
     if (currentTab !== 'overview') lastRecs = r;
@@ -515,7 +506,7 @@
         const v = h.skills[i];
         const max = known(v) && num(v) >= GAME.hero.maxSkill;
         return `<div class="skill">
-          <div class="skill-ic ${max ? 'max' : ''}">${i + 1}</div>
+          <div class="skill-ic ${max ? 'max' : ''}">${uiIcon('skill-'+id+'-'+(i+1),'skill-original') || i+1}</div>
           <div>
             <div class="sn">${esc(i===3 && num(h.awaken)>0 ? "Erwachte Fähigkeit" : l)} <span class="sl">Lv.${known(v) ? num(v) : '?'}<small>/${GAME.hero.maxSkill}</small></span></div>
             ${numInput(`${base}.skills.${i}`, v, { min: 1, max: GAME.hero.maxSkill, rerender: 'hero', placeholder: 'Level' })}
@@ -542,7 +533,7 @@
     } else if (heroTab === 'ew') {
       body = `${art}
         <div class="card">
-          <h3>Exklusive Waffe</h3>
+          <h3 class="icon-heading">${uiIcon('ew-'+id)} Exklusive Waffe</h3>
           <label class="check" style="justify-content:center;margin-bottom:10px"><input type="checkbox" data-bind="${base}.ewOwned" data-type="bool" data-rerender="hero" ${hasEw ? 'checked' : ''}> Exklusivwaffe freigeschaltet</label>
           <div class="big-lv" style="margin:0 0 8px">Lv.${known(h.ew) ? num(h.ew) : '?'}</div>
           ${field(`Waffen-Level (0–${GAME.hero.maxEw})`, numInput(`${base}.ew`, h.ew, { max: GAME.hero.maxEw, rerender: 'hero', placeholder: 'Level' }))}
@@ -561,7 +552,7 @@
       const active=num(h.awaken)>0;
       const ready=requirements.every(r=>r[0]);
       body=`${art}<div class="card awakening">
-        <h3>✦ Helden-Erwachen</h3><div class="awaken-state ${active||ready?'ok':'warn'}">${active?'Erwacht':ready?'Voraussetzungen erfasst':'Noch nicht bereit'}</div>
+        <h3 class="icon-heading">${uiIcon('awakening-'+id) || '✦'} Helden-Erwachen</h3><div class="awaken-state ${active||ready?'ok':'warn'}">${active?'Erwacht':ready?'Voraussetzungen erfasst':'Noch nicht bereit'}</div>
         <div class="rows">${requirements.map(([yes,label])=>`<div class="row"><span>${esc(label)}</span><span class="${yes?'ok':'warn'}">${yes?'✓':'–'}</span></div>`).join('')}</div>
         ${field('Vorhandene Erwachen-Splitter',numInput(`${base}.awakeningShards`,h.awakeningShards,{min:0,rerender:'hero'}))}
         <div class="awaken-progress"><span style="width:${clamp(num(h.awakeningShards)/GAME.hero.awakenShardGate*100,0,100)}%"></span></div>
@@ -645,7 +636,7 @@
       </div>
       ${Object.keys(GAME.types).map(t => `
         <div class="card">
-          <h3>Skill-Chips ${esc(GAME.types[t].label)}</h3>
+          <h3 class="icon-heading">${typeIcon(t)} Skill-Chips ${esc(GAME.types[t].label)}</h3>
           <div class="gear-grid">
             ${GAME.drone.chipSlots.map(s => {
               const v = (d.chips[t] || {})[s.id] || {};
@@ -694,9 +685,9 @@
         <div class="card">
           <h3>Material für die Beförderung</h3>
           <div class="rows">
-            <div class="row"><span>Trainingszertifikate</span><span class="v">${fmt(R.certificates)}/${fmt(pc.certificates)}</span></div>
-            <div class="row"><span>Trainingsbücher</span><span class="v">${fmt(R.guidebooks)}/${fmt(pc.guidebooks)}</span></div>
-            <div class="row"><span>Bindungsabzeichen</span><span class="v">${fmt(R.bondBadges)}/${fmt(pc.bondBadges)}</span></div>
+            <div class="row"><span class="icon-heading">${uiIcon('resource-certificates')} Trainingszertifikate</span><span class="v">${fmt(R.certificates)}/${fmt(pc.certificates)}</span></div>
+            <div class="row"><span class="icon-heading">${uiIcon('resource-guidebooks')} Trainingsbücher</span><span class="v">${fmt(R.guidebooks)}/${fmt(pc.guidebooks)}</span></div>
+            <div class="row"><span class="icon-heading">${uiIcon('resource-bondBadges')} Bindungsabzeichen</span><span class="v">${fmt(R.bondBadges)}/${fmt(pc.bondBadges)}</span></div>
           </div>
           <p class="note">Vorräte trägst du unter „Mehr → Ressourcen“ ein.</p>
         </div>
@@ -712,7 +703,7 @@
       <div class="card">
         <h3>Ressourcen-Vorrat</h3>
         <div class="card-sub">Optional – macht die Empfehlungen genauer.</div>
-        <div class="field-row">${GAME.resources.map(r => field(r.label, numInput(`resources.${r.id}`, R[r.id]))).join('')}</div>
+        <div class="field-row">${GAME.resources.map(r => field(r.label, `<div class="resource-input">${uiIcon('resource-'+r.id)}${numInput(`resources.${r.id}`, R[r.id])}</div>`)).join('')}</div>
       </div>
       <div class="card">
         <h3>Eigene Bereiche & Ziele</h3>
@@ -1167,8 +1158,8 @@
   async function init() {
     try {
       const [g, h] = await Promise.all([
-        fetch('data/game.json?v=hero-assets-20261129', { cache: 'no-cache' }).then(r => r.json()),
-        fetch('data/heroes.json?v=hero-assets-20261129', { cache: 'no-cache' }).then(r => r.json())
+        fetch('data/game.json', { cache: 'no-cache' }).then(r => r.json()),
+        fetch('data/heroes.json', { cache: 'no-cache' }).then(r => r.json())
       ]);
       GAME = g; BASE_HEROES = h.heroes;
     } catch (e) {
