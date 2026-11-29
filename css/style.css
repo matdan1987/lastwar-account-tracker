@@ -565,3 +565,10 @@ hr.sep { border: 0; border-top: 1px solid rgba(255,255,255,.12); margin: 12px 0;
 .stat-explain,.gear-explain{margin:8px 0 12px}
 .sheet-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:3px}
 .sheet-tabs button{min-width:0;padding:8px 2px;font-size:clamp(9px,2.6vw,14px);overflow-wrap:normal;white-space:normal}
+
+/* R6 – real artwork for every equipment quality */
+.gear-tile.g5{background:linear-gradient(180deg,#66bd4e,#287c37)}
+.gear-tile .rarity-art{width:76px;height:76px;object-fit:contain;max-width:100%;margin:3px auto;border-radius:4px}
+.gear-empty{height:76px;display:grid;place-items:center;font-size:30px;color:#c0c6d6}
+.gear-no-rank{font-size:12px;min-height:32px;display:flex;align-items:center;justify-content:center;text-align:center}
+.gear-tile.g0 .pips,.gear-tile.g1 .pips,.gear-tile.g2 .pips,.gear-tile.g5 .pips{visibility:hidden}

@@ -201,8 +201,8 @@
           const base = tierScore(id) * 2 - pIdx * 4;
           const label = (game.gear.slots.find(x => x.id === slot) || {}).label || slot;
           const go = { hero: id, tab: 'attr' };
-          if (r < 3) {
-            gearCands.push({ cat: 'Ausrüstung', score: W.gearRarity + base + (3 - r) * 3, go,
+          if (r < 3 || r === 5) {
+            gearCands.push({ cat: 'Ausrüstung', score: W.gearRarity + base + (3 - (r === 5 ? 0.5 : r)) * 3, go,
               title: `${cat[id].name}: ${label} auf Gold bringen`,
               why: `Aktuell ${game.gear.rarities[r]}. Für ${game.roles[role]}-Helden ist ${label} Priorität ${pIdx + 1}.`,
               step: 'Legendäre Ausrüstung bauen bzw. zusammensetzen und ausrüsten.' });
@@ -211,7 +211,7 @@
               title: `${cat[id].name}: ${label} leveln (Lv. ${l} → ${game.gear.maxLevel})`,
               why: `Priorität ${pIdx + 1} für ${game.roles[role]}-Helden. Erst ab Lv. ${game.gear.maxLevel} geht die Sterne-Beförderung los.`,
               step: `Aufwertungs-Erz${R.ore ? ` (${fmt(R.ore)} vorrätig)` : ''} in dieses Teil stecken.` });
-          } else if (s < game.gear.maxStars) {
+          } else if (r === 3 && s < game.gear.maxStars) {
             const p = game.gear.promotion.find(x => x.to === s + 1) || {};
             const needMyth = p.mythic || 0, need = needMyth || p.legendary || 0;
             const have = needMyth ? N(R.mythBlueprints) : N(R.legBlueprints);

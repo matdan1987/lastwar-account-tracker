@@ -80,7 +80,9 @@
     return src ? '<img class="pic '+(images[id]?'personal-pic':'game-art')+'" src="'+esc(src)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '';
   };
   const gearArt = {gun:'cannon',chip:'chip',armor:'armor',radar:'radar'};
-  const gearImage = id => '<img class="gear-art" alt="" loading="lazy" referrerpolicy="no-referrer" src="assets/gear/'+id+'.png">';
+  const gearCaps = {0:0,5:0,1:15,2:30,3:40,4:40};
+  const gearImage = (id, rarity) => [1,2,3,4,5].includes(num(rarity)) ? '<img class="gear-art rarity-art" alt="" src="assets/gear/'+id+'-'+num(rarity)+'.png">' : '<div class="gear-empty" aria-label="Keine Ausrüstung">–</div>';
+
 
 
   const crest = '<svg class="crest" viewBox="0 0 26 22"><path d="M2 3l5 2 6-4 6 4 5-2-2 10c-1 5-5 8-9 9-4-1-8-4-9-9z" fill="#ffb21f" stroke="#7a3e00" stroke-width="1.6"/><path d="M7 7l12 9M19 7L7 16" stroke="#c2410c" stroke-width="2.6" stroke-linecap="round"/></svg>';
@@ -506,24 +508,24 @@
 
     if (heroTab === 'attr') {
       const rarOpts = [{ value: '', label: `Standard (${c.rarity})` }, { value: 'SR', label: 'SR' }, { value: 'SSR', label: 'SSR' }, { value: 'UR', label: 'UR' }];
-      const gearOpts = [{ value: '', label: '? unbekannt' }].concat(GAME.gear.rarities.map((r, i) => ({ value: i, label: r })));
+      const gearOpts = [{ value: '', label: '? unbekannt' }].concat([0,5,1,2,3,4].map(i => ({ value: i, label: GAME.gear.rarities[i] })));
       const tiles = GAME.gear.slots.map(s => {
         const g = h.gear[s.id];
         const pips = Array.from({ length: GAME.gear.maxStars }, (_, i) => `<span class="pip ${i < num(g.s) ? 'on' : ''}"></span>`).join('');
         return `<div class="gear-tile g${known(g.r) ? num(g.r) : 0}">
           <div class="gl">Lv.${known(g.l) ? num(g.l) : '?'}</div>
-          ${gearImage(s.id)}<div class="gn">${esc(s.label)}</div>
+          ${gearImage(s.id,g.r)}<div class="gn">${esc(s.label)}</div>
           <div class="pips">${pips}</div>
           ${select(`${base}.gear.${s.id}.r`, known(g.r) ? g.r : '', gearOpts, { type: 'num', rerender: 'hero' })}
           <div class="field-row gear-fields">
-            ${field('Level (0–'+GAME.gear.maxLevel+')', numInput(`${base}.gear.${s.id}.l`, g.l, { max: GAME.gear.maxLevel, rerender: 'hero', placeholder: 'Level' }))}
-            ${field('Rang (0–'+GAME.gear.maxStars+')', select(`${base}.gear.${s.id}.s`, g.s, Array.from({length:GAME.gear.maxStars+1},(_,i)=>({value:i,label:i+' / '+GAME.gear.maxStars})), {type:'num',rerender:'hero'}))}
+            ${field('Level (0–'+(gearCaps[num(g.r)] ?? 40)+')', numInput(`${base}.gear.${s.id}.l`, g.l, { max: gearCaps[num(g.r)] ?? 40, rerender: 'hero', placeholder: 'Level' }))}
+            ${num(g.r)>=3 && num(g.r)<=4 ? field('Rang (0–5)', select(`${base}.gear.${s.id}.s`, g.s, Array.from({length:GAME.gear.maxStars+1},(_,i)=>({value:i,label:i+' / '+GAME.gear.maxStars})), {type:'num',rerender:'hero'})) : '<div class="field"><label>Rang</label><span class="gear-no-rank">Nicht verfügbar</span></div>'}
           </div>
         </div>`;
       }).join('');
       body = `
         <div class="gear-grid">${tiles}</div>
-        <p class="note gear-explain">Level = Ausrüstungslevel im Spiel. Rang = Anzahl der gefüllten Aufwertungssymbole unter dem Gegenstand (0–5). Bei fünf goldenen Symbolen Rang 5 wählen.</p>
+        <p class="note gear-explain">Level = Ausrüstungslevel im Spiel. Rang = Anzahl der gefüllten Aufwertungssymbole unter dem Gegenstand (0–5). Rang 5 wandelt goldene Ausrüstung in mythische (rot) um. Nur Gold und Rot besitzen Aufwertungsränge.</p>
         <div class="big-lv">LV ${num(h.level) || 1}</div>
         <div class="stats">
           ${statInput(id,'atk','Angriff',h)}
@@ -1120,6 +1122,23 @@
     }
     if (path.startsWith('heroes.')) ensureHero(path.split('.')[1]);
     if (/^heroes\.[^.]+\.ew$/.test(path) && num(val) > 0) setPath(state, path.replace(/\.ew$/, '.ewOwned'), true);
+    const gearMatch = /^heroes\.([^.]+)\.gear\.(gun|armor|chip|radar)\.([rls])$/.exec(path);
+    if (gearMatch) {
+      const [,id,slot,key]=gearMatch, g=ensureHero(id).gear[slot];
+      if (key==='r' && val!=='') {
+        const previous=num(g.r);
+        if (num(val)===4) { g.l=40; g.s=5; }
+        else if (num(val)===3) { if(previous===4 || num(g.s)>4) g.s=4; }
+        else { g.s=0; }
+        if (known(g.l)) g.l=clamp(num(g.l),0,gearCaps[num(val)] ?? 40);
+      }
+      if (key==='l' && val!=='') val=clamp(Math.round(num(val)),0,gearCaps[num(g.r)] ?? 40);
+      if (key==='s' && val!=='') {
+        if (num(g.r)===3 && num(val)===5) { g.r=4; g.l=40; }
+        else if (num(g.r)===4 && num(val)<5) { g.r=3; }
+        else if (![3,4].includes(num(g.r))) val=0;
+      }
+    }
     setPath(state, path, val);
     save();
     if (path.startsWith('profile.')) renderHeader();
@@ -1199,8 +1218,8 @@
   async function init() {
     try {
       const [g, h] = await Promise.all([
-        fetch('data/game-20261129-r5.json', { cache: 'no-cache' }).then(r => r.json()),
-        fetch('data/heroes-20261129-r5.json', { cache: 'no-cache' }).then(r => r.json())
+        fetch('data/game-20261129-r6.json', { cache: 'no-cache' }).then(r => r.json()),
+        fetch('data/heroes-20261129-r6.json', { cache: 'no-cache' }).then(r => r.json())
       ]);
       GAME = g; BASE_HEROES = h.heroes;
     } catch (e) {

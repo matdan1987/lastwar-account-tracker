@@ -72,11 +72,12 @@
       }
     ],
     "rarities": [
-      "–",
-      "Blau",
-      "Lila",
-      "Gold",
-      "Mythisch (rot)"
+      "Keine Ausrüstung",
+      "SR – Blau (M3)",
+      "SSR – Lila (M4)",
+      "UR – Gold (M5)",
+      "MR – Mythisch (Rot, M6)",
+      "R – Grün (M2)"
     ],
     "maxLevel": 40,
     "maxStars": 5,
@@ -121,6 +122,14 @@
         "to": 5,
         "mythic": 10
       }
+    ],
+    "rarityOrder": [
+      0,
+      5,
+      1,
+      2,
+      3,
+      4
     ]
   },
   "hero": {

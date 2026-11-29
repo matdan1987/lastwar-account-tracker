@@ -108,3 +108,26 @@ Die Spielgrafiken gehören ihren jeweiligen Rechteinhabern. Dieses Projekt ist e
 - skill-adam-2: https://lastwar.wiki/wp-content/uploads/2024/09/Counter-Defense.webp
 - skill-adam-4: https://lastwar.wiki/wp-content/uploads/2024/09/super-sensing.webp
 - skill-mcgregor-4: https://lastwar.wiki/wp-content/uploads/2024/09/super-sensing.webp
+
+## R6 – Ausrüstung M2–M6
+
+- assets/gear/gun-4.png: https://img.game8.jp/12325065/ed2f4056cd777a2dd16090121820e627.webp/original
+- assets/gear/gun-3.png: https://img.game8.jp/9602881/c320ae5ab9c3ce43fbabd9c478597f64.png/show
+- assets/gear/gun-2.png: https://img.game8.jp/9602882/9cd4b85ec604eeca162f01456df0f9a6.png/show
+- assets/gear/gun-1.png: https://img.game8.jp/9602876/94737394d01a6cea5082290d25a3c401.png/show
+- assets/gear/gun-5.png: https://img.game8.jp/9617013/12b30dfc8492eb4c5922a85ba53b42ac.png/show
+- assets/gear/armor-4.png: https://img.game8.jp/12325066/8feb0e2d8a3a29d477fb0d726d1e3584.webp/original
+- assets/gear/armor-3.png: https://img.game8.jp/9602878/aad676b703fbebd395b5fbce1b28b2c9.png/show
+- assets/gear/armor-2.png: https://img.game8.jp/9602872/d3b4a14ad69b674653c74b9f83136cbd.png/show
+- assets/gear/armor-1.png: https://img.game8.jp/9602875/4c51612a5578df7726e1d81cea2b91bc.png/show
+- assets/gear/armor-5.png: https://img.game8.jp/9617014/e1272a5d7c8cbb6aa14a1beafb950f01.png/show
+- assets/gear/chip-4.png: https://img.game8.jp/12325068/78e138d4683363f946c3412c172650de.webp/original
+- assets/gear/chip-3.png: https://img.game8.jp/9602870/85e32e6cd894834874aff826286daf91.png/show
+- assets/gear/chip-2.png: https://img.game8.jp/9602874/0e81ee03deaf26b4937301dfde700b47.png/show
+- assets/gear/chip-1.png: https://img.game8.jp/9602877/20669c24484c92a7312c0c39dfee71b3.png/show
+- assets/gear/chip-5.png: https://img.game8.jp/9617015/a36763cd4602d6748dcb360e58cdcd59.png/show
+- assets/gear/radar-4.png: https://img.game8.jp/12325067/890f9ea89ee1a1b7ef696178715eaf68.webp/original
+- assets/gear/radar-3.png: https://img.game8.jp/9602869/ab76d5e3870d3817b53fbda06a599884.png/show
+- assets/gear/radar-2.png: https://img.game8.jp/9602871/3a40ec8d50b65a12b60171ae035c47c5.png/show
+- assets/gear/radar-1.png: https://img.game8.jp/9602873/95ca9c92d22f8d7d4ef7c62b3276853f.png/show
+- assets/gear/radar-5.png: https://img.game8.jp/9617016/8035f68fd74a665b68b6306c52ba3b2e.png/show
